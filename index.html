@@ -1,0 +1,4294 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="claude:search" content="دفتر تمرین باشگاه به فارسی: برنامه تمرینی، ثبت ست و وزنه، تایمر استراحت، تقویم جلالی، نمودار پیشرفت و پشتیبان‌گیری. A Persian gym workout tracker.">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>جیم‌ترکر پرو | پلتفرم حرفه‌ای ثبت و تحلیل تمرینات ورزشی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Vitals palette + Navy primary requested by user */
+      --background: #ffffff;
+      --surface-container-low: #f4f6fa;
+      --surface-container: #e8eef6;
+      --surface-container-high: #d8e3f0;
+
+      /* Text */
+      --on-surface: #132136;
+      --on-surface-variant: #46576e;
+
+      /* Rules */
+      --outline: #7b8da3;
+      --outline-variant: #d6dfe9;
+
+      /* Accents */
+      --primary: #143a6e;
+      --primary-hover: #0e2c57;
+      --on-primary: #ffffff;
+      --primary-container: #e4ecf7;
+      --on-primary-container: #0f2c56;
+      --secondary: #145c38;
+      --tertiary: #1c7c4d;
+      --tertiary-hover: #155f3b;
+      --error: #c62828;
+      --on-error: #ffffff;
+      --ok-tint: rgba(28, 124, 77, 0.13);
+      --ok-soft: rgba(28, 124, 77, 0.09);
+      --ok-border: rgba(28, 124, 77, 0.35);
+      --alert-tint: rgba(198, 40, 40, 0.10);
+      --warn-tint: rgba(180, 105, 14, 0.12);
+      --nav-shadow: 0 -2px 12px rgba(19, 33, 54, 0.08);
+
+      /* Data series */
+      --data-1: #143a6e;
+      --data-2: #1c7c4d;
+      --data-3: #b4690e;
+      --data-4: #4f52b2;
+      --data-context: #b8c4d1;
+
+      /* Semantic */
+      --positive: #1c7c4d;
+      --warning: #b4690e;
+      --focus: #143a6e;
+
+      /* Fonts */
+      --font-headline: 'Vazirmatn', sans-serif;
+      --font-body: 'Vazirmatn', sans-serif;
+      --font-label: 'Vazirmatn', 'IBM Plex Mono', monospace;
+      --font-mono: 'IBM Plex Mono', 'Vazirmatn', monospace;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 3px rgba(19, 33, 54, 0.05), 0 6px 16px rgba(19, 33, 54, 0.05);
+      --focus-ring: 0 0 0 3px rgba(20, 58, 110, 0.25);
+
+      /* Type scale (Tool / Dashboard) */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+
+    /* Top Shell & Header */
+    .app-shell {
+      min-height: 100vh;
+      border-top: var(--top-bar);
+      padding-bottom: 5.5rem;
+    }
+
+    .top-header {
+      background: var(--background);
+      border-bottom: var(--card-border);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .brand-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Desktop / Top Sub-Nav Strip */
+    .desktop-nav-bar {
+      background: var(--background);
+      border-bottom: var(--card-border);
+      padding: var(--space-xs) var(--space-lg);
+    }
+
+    .desktop-nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      border-radius: var(--rounded) var(--rounded) 0 0;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-container-low);
+      color: var(--primary);
+    }
+
+    .nav-tab.is-active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--outline-variant);
+      margin: 0 var(--space-xs);
+    }
+
+    /* Mobile Bottom Navigation Bar (5 core items) */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--background);
+      border-top: var(--card-border);
+      box-shadow: var(--nav-shadow);
+      padding: var(--space-xs) var(--space-xs);
+      justify-content: space-around;
+      align-items: stretch;
+    }
+
+    .bottom-nav-btn {
+      flex: 1;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      color: var(--on-surface-variant);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+
+    .bottom-nav-btn.is-active {
+      color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    /* Mobile Secondary Tools Strip */
+    .mobile-tools-strip {
+      display: none;
+      background: var(--background);
+      border-bottom: var(--card-border);
+      padding: var(--space-sm) var(--space-md);
+      gap: var(--space-sm);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Main Container */
+    .page-grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Views */
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .view-panel.is-visible {
+      display: flex;
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Vitals Status Accent Bars */
+    .card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-inline-start: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .status-card[data-status="ok"] { border-inline-start-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-inline-start-color: var(--error); }
+    .status-card[data-status="warn"] { border-inline-start-color: var(--warning); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .kpi-caption {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+    .kpi-caption.is-ok { color: var(--tertiary); font-weight: 600; }
+    .kpi-caption.is-alert { color: var(--error); font-weight: 600; }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .equal-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+
+    .section-subtitle {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    .card-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .chip[data-status="ok"] {
+      background: var(--ok-tint);
+      color: var(--secondary);
+    }
+    .chip[data-status="alert"] {
+      background: var(--alert-tint);
+      color: var(--error);
+    }
+    .chip[data-status="warn"] {
+      background: var(--warn-tint);
+      color: var(--warning);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-success:hover:not(:disabled) {
+      background: var(--tertiary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-danger {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--alert-tint);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.82rem;
+    }
+
+    .btn-icon {
+      min-width: 40px;
+      min-height: 40px;
+      padding: var(--space-xs);
+    }
+
+    /* Forms & Inputs (always-visible labels above) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select {
+      padding-inline-end: var(--space-xl);
+    }
+
+    .textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* Inline Message Banner */
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-inline-start: 4px solid var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .status-banner[data-type="ok"] {
+      border-inline-start-color: var(--tertiary);
+      background: var(--ok-tint);
+      color: var(--secondary);
+    }
+    .status-banner[data-type="alert"] {
+      border-inline-start-color: var(--error);
+      background: var(--alert-tint);
+      color: var(--error);
+    }
+
+    /* Active Workout Sticky Timer Bar */
+    .workout-timer-bar {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--card-lift);
+    }
+
+    .timer-readout {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .rest-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-inline-start: 4px solid var(--tertiary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Set Tracking Table / Rows */
+    .exercise-log-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 56px 96px 1fr 1fr 84px 56px 40px;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: 1px solid transparent;
+    }
+
+    .set-row.is-done {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+
+    .set-row-header {
+      display: grid;
+      grid-template-columns: 56px 96px 1fr 1fr 84px 56px 40px;
+      gap: var(--space-sm);
+      padding: 0 var(--space-sm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stepper-input {
+      width: 100%;
+      min-width: 52px;
+      min-height: 40px;
+      text-align: center;
+      padding: 4px;
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      direction: ltr;
+    }
+
+    .stepper-btn {
+      min-width: 34px;
+      min-height: 40px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stepper-btn:hover { background: var(--surface-container); }
+
+    .check-set-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline);
+      background: var(--background);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+    }
+    .check-set-btn.is-done {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    /* Plan Day Tabs */
+    .day-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .day-pill {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .day-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .plan-exercise-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-inline-start: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      cursor: grab;
+    }
+    .plan-exercise-item.is-disabled {
+      opacity: 0.55;
+      border-inline-start-color: var(--outline);
+    }
+    .plan-exercise-item.is-dragging {
+      opacity: 0.4;
+      background: var(--primary-container);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: var(--surface-container-low);
+    }
+
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: start;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    th {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Jalali Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .cal-head-cell {
+      text-align: center;
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs);
+    }
+
+    .cal-day-cell {
+      min-height: 76px;
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      cursor: pointer;
+      text-align: start;
+    }
+    .cal-day-cell:hover {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+    }
+    .cal-day-cell.is-today {
+      border: 2px solid var(--primary);
+      background: var(--primary-container);
+    }
+    .cal-day-cell.is-selected {
+      box-shadow: 0 0 0 2px var(--tertiary);
+    }
+    .cal-day-cell.is-empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-dot-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      justify-content: flex-end;
+    }
+
+    .cal-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: var(--rounded-full);
+    }
+    .cal-badge.is-done { background: var(--ok-tint); color: var(--secondary); }
+    .cal-badge.is-missed { background: var(--alert-tint); color: var(--error); }
+    .cal-badge.is-plan { background: var(--primary-container); color: var(--on-primary-container); }
+
+    /* Chart Container (Explicit min-height required) */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      height: 300px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+
+    /* Autocomplete Suggestion Box */
+    .autocomplete-wrap {
+      position: relative;
+    }
+    .suggestions-list {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      z-index: 30;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      box-shadow: var(--card-lift);
+      max-height: 220px;
+      overflow-y: auto;
+      display: none;
+    }
+    .suggestions-list.is-open { display: block; }
+    .suggestion-item {
+      width: 100%;
+      text-align: start;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--outline-variant);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .suggestion-item:hover { background: var(--surface-container-low); }
+
+    /* AI Chat Bubbles */
+    .ai-response-box {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-inline-start: 4px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 820px) {
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+      .desktop-nav-bar {
+        display: none;
+      }
+      .mobile-bottom-nav {
+        display: flex;
+      }
+      .mobile-tools-strip {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .card {
+        padding: var(--space-md);
+      }
+      .set-row-header {
+        display: none;
+      }
+      .set-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cal-day-cell {
+        min-height: 62px;
+      }
+    }
+
+    /* Print / PDF Export Styles */
+    @media print {
+      .desktop-nav-bar, .mobile-bottom-nav, .mobile-tools-strip, .header-actions, .no-print {
+        display: none !important;
+      }
+      .app-shell {
+        border-top: none;
+        padding-bottom: 0;
+      }
+      body, .app-shell {
+        background: var(--background) !important;
+      }
+      .card, .status-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    :root{padding-bottom:env(safe-area-inset-bottom,0px);padding-top:env(safe-area-inset-top,0px)}
+    .mobile-bottom-nav{padding-bottom:calc(var(--space-xs) + env(safe-area-inset-bottom,0px))}
+    input,select,textarea{background-color:var(--background)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--background:#152033;--surface-container-low:#0d1522;--surface-container:#1d2b42;--surface-container-high:#283a57;--on-surface:#e8eef8;--on-surface-variant:#aab9d0;--outline:#7b8da3;--outline-variant:#2b3b55;--primary:#8db8f5;--primary-hover:#abcbf8;--on-primary:#0b1a30;--primary-container:#213659;--on-primary-container:#d5e5fc;--secondary:#7fd4a6;--tertiary:#4cc98a;--tertiary-hover:#6fd8a3;--error:#ff8a80;--on-error:#2b0504;--data-1:#8db8f5;--data-2:#4cc98a;--data-3:#e6a04c;--data-4:#a5a8f0;--data-context:#4a5b75;--positive:#4cc98a;--warning:#e6a04c;--focus:#8db8f5;color-scheme:dark;}}
+:root[data-theme="dark"]{--background:#152033;--surface-container-low:#0d1522;--surface-container:#1d2b42;--surface-container-high:#283a57;--on-surface:#e8eef8;--on-surface-variant:#aab9d0;--outline:#7b8da3;--outline-variant:#2b3b55;--primary:#8db8f5;--primary-hover:#abcbf8;--on-primary:#0b1a30;--primary-container:#213659;--on-primary-container:#d5e5fc;--secondary:#7fd4a6;--tertiary:#4cc98a;--tertiary-hover:#6fd8a3;--error:#ff8a80;--on-error:#2b0504;--data-1:#8db8f5;--data-2:#4cc98a;--data-3:#e6a04c;--data-4:#a5a8f0;--data-context:#4a5b75;--positive:#4cc98a;--warning:#e6a04c;--focus:#8db8f5;color-scheme:dark;}
+</style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#143a6e">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script>if('serviceWorker' in navigator) addEventListener('load',function(){navigator.serviceWorker.register('sw.js')});</script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-title">
+            <i data-lucide="dumbbell" aria-hidden="true"></i>
+            <span id="app-title-text">جیم‌ترکر پرو</span>
+          </div>
+          <div class="brand-sub">
+            <span id="header-jalali-today">—</span>
+            <span>•</span>
+            <span id="header-active-user">—</span>
+            <span class="chip" data-status="ok" id="sync-status-chip">همگام‌سازی و ذخیره خودکار</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-active-workout-pill" onclick="switchView('active')" style="display:none;">
+            <i data-lucide="timer" aria-hidden="true"></i>
+            <span id="header-stopwatch-mini" class="num">00:00</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="toggleLanguage()" id="btn-lang-toggle">
+            <i data-lucide="languages" aria-hidden="true"></i>
+            <span>FA / EN</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="startTodayOrResume()" id="btn-header-quick-start">
+            <i data-lucide="play" aria-hidden="true"></i>
+            <span data-i18n="quick_start">شروع تمرین امروز</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation Bar -->
+    <nav class="desktop-nav-bar" aria-label="ناوبری اصلی">
+      <div class="desktop-nav-inner">
+        <button type="button" class="nav-tab is-active" data-view="dashboard" onclick="switchView('dashboard')">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span data-i18n="nav_dashboard">داشبورد</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="plan" onclick="switchView('plan')">
+          <i data-lucide="calendar-check" aria-hidden="true"></i>
+          <span data-i18n="nav_plan">برنامه تمرینی</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="active" onclick="switchView('active')">
+          <i data-lucide="flame" aria-hidden="true"></i>
+          <span data-i18n="nav_active">تمرین فعال</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="analytics" onclick="switchView('analytics')">
+          <i data-lucide="line-chart" aria-hidden="true"></i>
+          <span data-i18n="nav_analytics">تحلیل و نمودار</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="profile" onclick="switchView('profile')">
+          <i data-lucide="user-cog" aria-hidden="true"></i>
+          <span data-i18n="nav_profile">پروفایل</span>
+        </button>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button type="button" class="nav-tab" data-view="library" onclick="switchView('library')">
+          <i data-lucide="book-open" aria-hidden="true"></i>
+          <span data-i18n="nav_library">کتابخانه حرکات</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="calendar" onclick="switchView('calendar')">
+          <i data-lucide="calendar-days" aria-hidden="true"></i>
+          <span data-i18n="nav_calendar">تقویم جلالی</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="body" onclick="switchView('body')">
+          <i data-lucide="ruler" aria-hidden="true"></i>
+          <span data-i18n="nav_body">وزن و سایز</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="ai" onclick="switchView('ai')">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <span data-i18n="nav_ai">تحلیل هوشمند</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="reports" onclick="switchView('reports')">
+          <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+          <span data-i18n="nav_reports">گزارش و خروجی</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Secondary Tools Strip -->
+    <div class="mobile-tools-strip" aria-label="ابزارهای تکمیلی">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('library')">کتابخانه حرکات</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('calendar')">تقویم جلالی</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('body')">وزن و سایز</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('ai')">تحلیل هوشمند AI</button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="switchView('reports')">گزارش و خروجی</button>
+    </div>
+
+    <!-- Main Page Container -->
+    <main class="page-grid">
+      <div id="global-toast" class="status-banner" data-type="ok" style="display:none;" role="status">
+        <span id="global-toast-text"></span>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="hideToast()">بستن</button>
+      </div>
+
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-panel is-visible">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title" data-i18n="dash_title">داشبورد وضعیت تمرین</h1>
+            <p class="section-subtitle" id="dash-subtitle">خلاصه عملکرد واقعی، برنامه امروز و آمار حجم تمرینی شما</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn btn-secondary" onclick="switchView('calendar')">
+              <i data-lucide="calendar-days" aria-hidden="true"></i>
+              <span>ثبت تمرین تاریخ گذشته</span>
+            </button>
+            <button type="button" class="btn btn-primary" onclick="startTodayOrResume()">
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span id="dash-start-btn-label">شروع تمرین امروز</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-grid" id="dash-kpis"></div>
+
+        <!-- Today's Scheduled Workout + Recent Activity -->
+        <div class="two-col-grid">
+          <div class="card" id="dash-today-card"></div>
+          <div class="card" id="dash-pr-card"></div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card" id="dash-recent-card"></div>
+          <div class="card" id="dash-upcoming-card"></div>
+        </div>
+      </section>
+
+      <!-- 2. WEEKLY WORKOUT PLANNER VIEW -->
+      <section id="view-plan" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">برنامه‌ریز هفتگی تمرین</h1>
+            <p class="section-subtitle">روزها خالی‌اند؛ روز را انتخاب کنید و حرکت‌ها را بچینید. نام هر حرکت را می‌توانید مستقیماً ویرایش یا با نام دلخواه جایگزین کنید.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="duplicateCurrentPlan()">
+              <i data-lucide="copy" aria-hidden="true"></i>
+              <span>کپی کل برنامه</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="createNewPlanPrompt()">
+              <i data-lucide="plus" aria-hidden="true"></i>
+              <span>ایجاد برنامه جدید</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Plan Selector & New Plan Bar -->
+        <div class="card">
+          <div class="form-grid">
+            <div class="field">
+              <label for="plan-selector">برنامه تمرینی فعال</label>
+              <select id="plan-selector" class="select" onchange="selectPlan(this.value)"></select>
+            </div>
+            <div class="field">
+              <label for="new-plan-name-input">ساخت برنامه جدید با نام دلخواه</label>
+              <input type="text" id="new-plan-name-input" class="input" placeholder="مثلاً: برنامه بالاتنه / پایین‌تنه">
+            </div>
+            <div style="display:flex; gap:var(--space-sm);">
+              <button type="button" class="btn btn-primary" onclick="createPlanFromInput()">ساخت برنامه</button>
+              <button type="button" class="btn btn-danger" onclick="deleteCurrentPlan(this)" id="btn-delete-plan">حذف برنامه</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day Selector Pills -->
+        <div class="day-pills" id="plan-day-pills"></div>
+
+        <!-- Add Custom Exercise to Selected Day -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:var(--space-md);">
+            <h2 class="card-title" style="margin:0;" id="plan-day-heading">افزودن حرکت به روز انتخاب‌شده</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">
+              <div class="field" style="flex-direction:row; align-items:center; gap:var(--space-xs);">
+                <label for="move-day-target">انتقال برنامه این روز به:</label>
+                <select id="move-day-target" class="select" style="min-height:36px; width:auto;"></select>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="moveDayExercises()">انتقال کل روز</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="startWorkoutForPlanDay(selectedPlanDay)">شروع تمرین این روز</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field autocomplete-wrap" style="grid-column: span 2;">
+              <label for="plan-ex-name">نام حرکت (نام دلخواه بنویسید یا از پیشنهادها انتخاب کنید)</label>
+              <input type="text" id="plan-ex-name" class="input" placeholder="هر نام دلخواهی بنویسید: مثلاً پرس سینه دمبل شیب‌دار" oninput="showExerciseSuggestions('plan-ex-name', 'plan-ex-suggestions')" onfocus="showExerciseSuggestions('plan-ex-name', 'plan-ex-suggestions')" autocomplete="off">
+              <div id="plan-ex-suggestions" class="suggestions-list"></div>
+            </div>
+            <div class="field">
+              <label for="plan-ex-muscle">عضله هدف</label>
+              <select id="plan-ex-muscle" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="plan-ex-sets">تعداد ست</label>
+              <input type="number" id="plan-ex-sets" class="input" value="3" min="1" max="20">
+            </div>
+            <div class="field">
+              <label for="plan-ex-reps">تکرار هدف</label>
+              <input type="text" id="plan-ex-reps" class="input" value="8-12" placeholder="مثلاً 8-12">
+            </div>
+            <div class="field">
+              <label for="plan-ex-weight">وزنه پیشنهادی (ک‌گ - اختیاری)</label>
+              <input type="number" id="plan-ex-weight" class="input" step="0.5" min="0" placeholder="مثلاً 40">
+            </div>
+            <div class="field">
+              <label for="plan-ex-rest">استراحت (ثانیه)</label>
+              <input type="number" id="plan-ex-rest" class="input" value="90" step="15" min="15" max="600">
+            </div>
+            <div class="field">
+              <label for="plan-ex-notes">یادداشت حرکت</label>
+              <input type="text" id="plan-ex-notes" class="input" placeholder="نکته فنی یا کنترل فاز منفی">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addExerciseToPlanDay()">
+              <i data-lucide="plus-circle" aria-hidden="true"></i>
+              <span>افزودن به برنامه</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Exercise List for Selected Day (Drag & Drop + Inline Rename) -->
+        <div class="card">
+          <div class="section-head">
+            <h2 class="card-title" style="margin:0;">لیست حرکات این روز (قابل جابجایی و تغییر نام)</h2>
+            <span class="chip" id="plan-day-count-chip">0 حرکت</span>
+          </div>
+          <div id="plan-exercises-list" style="display:flex; flex-direction:column; gap:var(--space-sm);"></div>
+        </div>
+      </section>
+
+      <!-- 3. ACTIVE WORKOUT & TIMERS VIEW -->
+      <section id="view-active" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">جلسه تمرین فعال و ثبت ست‌ها</h1>
+            <p class="section-subtitle">ذخیره خودکار لحظه‌ای، نمایش رکورد قبلی کنار هر ست، و تغییر نام یا افزودن حرکت دلخواه در حین تمرین</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);" id="active-header-controls"></div>
+        </div>
+
+        <!-- Workout Stopwatch & Rest Timer -->
+        <div class="workout-timer-bar" id="workout-stopwatch-bar">
+          <div style="display:flex; align-items:center; gap:var(--space-md);">
+            <i data-lucide="clock" aria-hidden="true"></i>
+            <div>
+              <div style="font-size:0.78rem; opacity:0.85;">کرنومتر کل جلسه</div>
+              <div class="timer-readout" id="stopwatch-display">00:00:00</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);" id="stopwatch-buttons">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStopwatch()" id="btn-stopwatch-toggle">توقف / ادامه</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="finishActiveWorkout()" id="btn-finish-workout">پایان و ذخیره تمرین</button>
+          </div>
+        </div>
+
+        <!-- Rest Timer Panel -->
+        <div class="rest-panel">
+          <div style="display:flex; align-items:center; gap:var(--space-md);">
+            <i data-lucide="hourglass" aria-hidden="true"></i>
+            <div>
+              <div style="font-size:0.8rem; color:var(--on-surface-variant); font-weight:600;">تایمر استراحت بین ست‌ها</div>
+              <div class="timer-readout" style="color:var(--primary);" id="rest-timer-display">01:30</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-xs);">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="startRestTimer(30)">30ث</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="startRestTimer(60)">60ث</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="startRestTimer(90)">90ث</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="startRestTimer(120)">120ث</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="startRestTimer(180)">180ث</button>
+            <input type="number" id="custom-rest-sec" class="input" style="width:82px; min-height:36px; padding:4px 8px;" value="90" min="5" max="600" aria-label="مدت استراحت دلخواه (ثانیه)">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="startCustomRestTimer()">شروع دلخواه</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleRestPause()" id="btn-rest-pause">توقف/ادامه</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="resetRestTimer()">ریست</button>
+          </div>
+        </div>
+
+        <!-- Active Workout Main Content -->
+        <div id="active-workout-container"></div>
+
+        <!-- Add Custom Exercise On-The-Fly During Active Workout -->
+        <div class="card" id="active-add-ex-card" style="display:none;">
+          <h3 class="card-title">افزودن حرکت جدید یا دلخواه به همین جلسه</h3>
+          <div class="form-grid">
+            <div class="field autocomplete-wrap" style="grid-column: span 2;">
+              <label for="active-add-ex-name">نام حرکت دلخواه</label>
+              <input type="text" id="active-add-ex-name" class="input" placeholder="نام حرکت را بنویسید یا از پیشنهادها بزنید" oninput="showExerciseSuggestions('active-add-ex-name', 'active-ex-suggestions')" onfocus="showExerciseSuggestions('active-add-ex-name', 'active-ex-suggestions')" autocomplete="off">
+              <div id="active-ex-suggestions" class="suggestions-list"></div>
+            </div>
+            <div class="field">
+              <label for="active-add-ex-muscle">عضله هدف</label>
+              <select id="active-add-ex-muscle" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="active-add-ex-sets">تعداد ست</label>
+              <input type="number" id="active-add-ex-sets" class="input" value="3" min="1" max="15">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addExerciseToActiveWorkout()">افزودن به تمرین</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ANALYTICS & CHARTS VIEW -->
+      <section id="view-analytics" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">تحلیل پیشرفته قدرت، حجم و تداوم</h1>
+            <p class="section-subtitle">تمامی نمودارها و اعداد مستقیماً از ست‌های اصلی (Working Sets) ثبت‌شده شما محاسبه می‌شوند.</p>
+          </div>
+          <div class="form-grid" style="min-width:260px;">
+            <div class="field">
+              <label for="analytics-range">بازه زمانی</label>
+              <select id="analytics-range" class="select" onchange="renderAnalytics()">
+                <option value="7">۷ روز اخیر</option>
+                <option value="30" selected>۳۰ روز اخیر</option>
+                <option value="90">۳ ماه اخیر</option>
+                <option value="180">۶ ماه اخیر</option>
+                <option value="365">۱ سال اخیر</option>
+                <option value="all">تمام تاریخچه</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="analytics-kpis"></div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="card-title" style="margin:0;">روند قدرت و ۱RM تخمینی هر حرکت</h2>
+              <div class="field" style="min-width:190px;">
+                <label for="analytics-ex-select">انتخاب حرکت</label>
+                <select id="analytics-ex-select" class="select" onchange="renderAnalytics()"></select>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chart-strength"></canvas></div>
+            <div id="analytics-ex-pr-summary" style="margin-top:var(--space-md);"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">حجم تمرین بر حسب گروه عضلانی (کیلوگرم)</h2>
+            <div class="chart-box"><canvas id="chart-muscle-volume"></canvas></div>
+            <div id="analytics-muscle-sets-table" style="margin-top:var(--space-md);"></div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h2 class="card-title">حجم کل هر جلسه تمرینی (کیلوگرم)</h2>
+            <div class="chart-box"><canvas id="chart-session-volume"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">مقایسه دو حرکت تمرینی</h2>
+            <div class="form-grid" style="margin-bottom:var(--space-md);">
+              <div class="field">
+                <label for="compare-ex-a">حرکت اول</label>
+                <select id="compare-ex-a" class="select" onchange="renderCompareChart()"></select>
+              </div>
+              <div class="field">
+                <label for="compare-ex-b">حرکت دوم</label>
+                <select id="compare-ex-b" class="select" onchange="renderCompareChart()"></select>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chart-compare"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PROFILE & MULTI-USER VIEW -->
+      <section id="view-profile" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">پروفایل کاربری، کاربران مستقل و تنظیمات</h1>
+            <p class="section-subtitle">هر کاربر دارای برنامه، تاریخچه تمرین، اندازه‌های بدن و رکوردهای کاملاً مجزا است.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h2 class="card-title">کاربران ثبت‌شده و ایجاد پروفایل مستقل</h2>
+            <div id="users-list" style="display:flex; flex-direction:column; gap:var(--space-sm); margin-bottom:var(--space-md);"></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="new-user-name">نام کاربر جدید</label>
+                <input type="text" id="new-user-name" class="input" placeholder="مثلاً: علی رضایی">
+              </div>
+              <div class="field">
+                <label for="new-user-goal">هدف تمرینی</label>
+                <input type="text" id="new-user-goal" class="input" placeholder="مثلاً: هایپرتروفی و افزایش قدرت">
+              </div>
+              <div class="field">
+                <label for="new-user-target-weight">وزن هدف (ک‌گ)</label>
+                <input type="number" id="new-user-target-weight" class="input" step="0.5" placeholder="75">
+              </div>
+              <button type="button" class="btn btn-primary" onclick="createUserProfile()">ایجاد کاربر جدید</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">تنظیمات تمرین و پشتیبان‌گیری</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="setting-default-rest">استراحت پیش‌فرض بین ست‌ها (ثانیه)</label>
+                <input type="number" id="setting-default-rest" class="input" min="15" max="600" step="15" onchange="updateUserSettings()">
+              </div>
+              <div class="field">
+                <label for="setting-weight-step">گام افزایش/کاهش وزنه (ک‌گ)</label>
+                <select id="setting-weight-step" class="select" onchange="updateUserSettings()">
+                  <option value="1.25">1.25 ک‌گ</option>
+                  <option value="2.5">2.5 ک‌گ</option>
+                  <option value="5">5 ک‌گ</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="setting-auto-rest">شروع خودکار تایمر استراحت بعد از تیک ست</label>
+                <select id="setting-auto-rest" class="select" onchange="updateUserSettings()">
+                  <option value="true">فعال</option>
+                  <option value="false">غیرفعال</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="setting-sound">هشدار صوتی پایان استراحت</label>
+                <select id="setting-sound" class="select" onchange="updateUserSettings()">
+                  <option value="true">فعال</option>
+                  <option value="false">بی‌صدا</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:var(--space-lg); padding-top:var(--space-md); border-top:1px solid var(--outline-variant); display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn btn-secondary" onclick="exportFullBackupJSON()">
+                <i data-lucide="download" aria-hidden="true"></i>
+                <span>دانلود فایل پشتیبان (JSON)</span>
+              </button>
+              <label class="btn btn-ghost" for="restore-json-input" style="cursor:pointer;">
+                <i data-lucide="upload" aria-hidden="true"></i>
+                <span>بازیابی از فایل پشتیبان</span>
+              </label>
+              <input type="file" id="restore-json-input" accept=".json,application/json,text/plain" style="display:none;" onchange="restoreBackupJSON(event)">
+              <button type="button" class="btn btn-danger" onclick="resetCurrentUserHistory(this)">پاکسازی تاریخچه کاربر فعلی</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. EXERCISE LIBRARY & HISTORY VIEW -->
+      <section id="view-library" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">کتابخانه حرکات و تاریخچه اختصاصی هر حرکت</h1>
+            <p class="section-subtitle">نام هر حرکتی را که می‌خواهید بسازید، ویرایش کنید و روی هر حرکت کلیک کنید تا تاریخچه و رکوردهای آن را ببینید.</p>
+          </div>
+        </div>
+
+        <!-- Custom Exercise Creator -->
+        <div class="card">
+          <h2 class="card-title">ثبت حرکت جدید با نام دلخواه</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="lib-new-name">نام حرکت دلخواه</label>
+              <input type="text" id="lib-new-name" class="input" placeholder="مثلاً: پرس بالاسینه هالتر اسمیت">
+            </div>
+            <div class="field">
+              <label for="lib-new-muscle">عضله اصلی</label>
+              <select id="lib-new-muscle" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="lib-new-equip">تجهیزات</label>
+              <select id="lib-new-equip" class="select">
+                <option value="هالتر">هالتر</option>
+                <option value="دمبل">دمبل</option>
+                <option value="سیمکش">سیمکش</option>
+                <option value="دستگاه">دستگاه</option>
+                <option value="وزن بدن">وزن بدن</option>
+                <option value="کتل‌بل / سایر">کتل‌بل / سایر</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="lib-new-notes">توضیحات یا یادداشت شخصی</label>
+              <input type="text" id="lib-new-notes" class="input" placeholder="مثلاً: آرنج زاویه ۴۵ درجه">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addCustomLibraryExercise()">ذخیره حرکت جدید</button>
+          </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="form-grid" style="margin-bottom:var(--space-md);">
+              <div class="field">
+                <label for="lib-search">جستجوی نام حرکت</label>
+                <input type="text" id="lib-search" class="input" placeholder="جستجو..." oninput="renderLibrary()">
+              </div>
+              <div class="field">
+                <label for="lib-filter-muscle">فیلتر عضله</label>
+                <select id="lib-filter-muscle" class="select" onchange="renderLibrary()"></select>
+              </div>
+            </div>
+            <div id="library-list" style="display:flex; flex-direction:column; gap:var(--space-sm); max-height:620px; overflow-y:auto;"></div>
+          </div>
+
+          <!-- Selected Exercise Dedicated History & PR Panel -->
+          <div class="card" id="exercise-detail-panel">
+            <div id="exercise-detail-empty" class="empty-state">
+              <i data-lucide="activity" aria-hidden="true"></i>
+              <strong>یک حرکت را انتخاب کنید</strong>
+              <span>برای مشاهده تاریخچه جلسات، نمودار پیشرفت، ۱RM تخمینی و ویرایش نام یا یادداشت، روی یک حرکت از لیست کلیک کنید.</span>
+            </div>
+            <div id="exercise-detail-content" style="display:none;">
+              <div id="exercise-detail-header"></div>
+              <div class="form-grid" style="margin-bottom:var(--space-md); background:var(--surface-container-low); padding:var(--space-md); border-radius:var(--rounded);">
+                <div class="field">
+                  <label for="detail-ex-rename">تغییر نام حرکت</label>
+                  <input type="text" id="detail-ex-rename" class="input">
+                </div>
+                <div class="field">
+                  <label for="detail-ex-notes">یادداشت شخصی</label>
+                  <input type="text" id="detail-ex-notes" class="input">
+                </div>
+                <button type="button" class="btn btn-success btn-sm" onclick="saveLibraryExEdit()">ذخیره ویرایش</button>
+              </div>
+              <div id="exercise-detail-stats"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. JALALI CALENDAR VIEW -->
+      <section id="view-calendar" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">تقویم جلالی تمرینات</h1>
+            <p class="section-subtitle">مشاهده روزهای انجام‌شده، از دست‌رفته، و برنامه‌ریزی‌شده؛ ثبت تمرین روی تاریخ‌های گذشته یا جابجایی برنامه آینده</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:var(--space-sm);">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="changeCalMonth(-1)">ماه قبل</button>
+            <strong id="cal-month-label" style="min-width:130px; text-align:center;">—</strong>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="changeCalMonth(1)">ماه بعد</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="goCalToday()">امروز</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+              <span class="chip" data-status="ok">انجام‌شده</span>
+              <span class="chip" data-status="alert">جاافتاده</span>
+              <span class="chip">برنامه‌ریزی‌شده</span>
+            </div>
+            <div class="cal-grid" id="jalali-cal-grid"></div>
+          </div>
+
+          <div class="card" id="cal-day-detail">
+            <div id="cal-day-summary"></div>
+            <div class="form-grid" style="margin-bottom:var(--space-md);">
+              <div class="field">
+                <label for="cal-reschedule-select">تغییر برنامه این تاریخ به روزِ:</label>
+                <select id="cal-reschedule-select" class="select"></select>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="rescheduleCalDate()">ذخیره جابجایی</button>
+            </div>
+            <div id="cal-day-actions" style="display:flex; flex-wrap:wrap; gap:var(--space-sm);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. BODY WEIGHT & MEASUREMENTS VIEW -->
+      <section id="view-body" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">ثبت وزن بدن و اندازه‌گیری‌های بدنی</h1>
+            <p class="section-subtitle">پیگیری روند تغییرات وزن (کیلوگرم) و سایز عضلات (سانتی‌متر) همراه با نمودار تاریخی</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">ثبت رکورد جدید بدنی</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="body-date">تاریخ (میلادی / معادل جلالی)</label>
+              <input type="date" id="body-date" class="input" onchange="updateBodyJalaliPreview()">
+              <small id="body-jalali-preview" style="color:var(--primary); font-weight:600;"></small>
+            </div>
+            <div class="field">
+              <label for="body-weight">وزن بدن (کیلوگرم)</label>
+              <input type="number" id="body-weight" class="input" step="0.1" min="25" max="250" placeholder="76.5">
+            </div>
+            <div class="field">
+              <label for="body-chest">دور سینه (سانتی‌متر)</label>
+              <input type="number" id="body-chest" class="input" step="0.5" min="40" max="200">
+            </div>
+            <div class="field">
+              <label for="body-waist">دور کمر (سانتی‌متر)</label>
+              <input type="number" id="body-waist" class="input" step="0.5" min="40" max="200">
+            </div>
+            <div class="field">
+              <label for="body-arm">دور بازو (سانتی‌متر)</label>
+              <input type="number" id="body-arm" class="input" step="0.5" min="15" max="80">
+            </div>
+            <div class="field">
+              <label for="body-thigh">دور ران (سانتی‌متر)</label>
+              <input type="number" id="body-thigh" class="input" step="0.5" min="25" max="120">
+            </div>
+            <div class="field">
+              <label for="body-calf">دور ساق (سانتی‌متر)</label>
+              <input type="number" id="body-calf" class="input" step="0.5" min="15" max="80">
+            </div>
+            <div class="field">
+              <label for="body-custom-label">اندازه دلخواه (نام و مقدار)</label>
+              <input type="text" id="body-custom-label" class="input" placeholder="مثلاً: سرشانه 118">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="saveBodyMeasurement()">ثبت اندازه بدنی</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <h2 class="card-title">نمودار تغییرات وزن و دور کمر</h2>
+            <div class="chart-box"><canvas id="chart-body"></canvas></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">جدول تاریخچه اندازه‌های بدنی</h2>
+            <div id="body-history-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. AI PERFORMANCE ANALYSIS VIEW -->
+      <section id="view-ai" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">تحلیل هوشمند عملکرد ورزشی (مبتنی بر داده‌های واقعی)</h1>
+            <p class="section-subtitle">این بخش تنها بر اساس رکوردهای واقعی ثبت‌شده شما تحلیل ارائه می‌دهد و هیچ داده ساختگی تولید نمی‌کند.</p>
+          </div>
+          <span class="chip" data-status="info">منبع: رکوردهای واقعی کاربر</span>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">سؤالات آماده یا پرسش از داده‌های شما</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="askAI('most_improved')">کدام حرکت بیشترین پیشرفت را داشته است؟</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="askAI('three_months')">روند تمرین در ۳ ماه اخیر چطور بوده؟</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="askAI('low_volume_muscles')">کدام عضلات ست اصلی کمتری داشته‌اند؟</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="askAI('latest_prs')">آخرین رکوردهای شخصی (PR) من چیست؟</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="askAI('plateau_check')">بررسی فلات (استپ) تمرینی</button>
+          </div>
+          <div class="form-grid">
+            <div class="field" style="grid-column: span 2;">
+              <label for="ai-custom-question">پرسش دلخواه درباره عملکرد شما</label>
+              <input type="text" id="ai-custom-question" class="input" placeholder="مثلاً: حجم تمرین سینه و زیر بغل من چطور است؟">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="askCustomAI()">تحلیل داده‌ها</button>
+          </div>
+        </div>
+
+        <div class="card" id="ai-output-card"></div>
+      </section>
+
+      <!-- 10. REPORTS & EXPORT VIEW -->
+      <section id="view-reports" class="view-panel">
+        <div class="section-head">
+          <div>
+            <h1 class="section-title">گزارش‌گیری و خروجی Excel / CSV / PDF</h1>
+            <p class="section-subtitle">خروجی استاندارد با پشتیبانی کامل از زبان فارسی و تاریخ جلالی</p>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div class="form-grid">
+            <div class="field">
+              <label for="report-type">نوع گزارش</label>
+              <select id="report-type" class="select" onchange="renderReportPreview()">
+                <option value="complete">گزارش کامل تاریخچه تمرینات</option>
+                <option value="monthly">گزارش ماهانه تمرین</option>
+                <option value="exercise">گزارش تفکیکی یک حرکت</option>
+                <option value="prs">گزارش رکوردهای شخصی (PR)</option>
+                <option value="muscles">گزارش گروه‌های عضلانی</option>
+                <option value="body">گزارش وزن و سایز بدن</option>
+              </select>
+            </div>
+            <div class="field" id="report-ex-field" style="display:none;">
+              <label for="report-exercise">حرکت مورد نظر</label>
+              <select id="report-exercise" class="select" onchange="renderReportPreview()"></select>
+            </div>
+            <div class="field">
+              <label for="report-from">از تاریخ</label>
+              <input type="date" id="report-from" class="input" onchange="renderReportPreview()">
+            </div>
+            <div class="field">
+              <label for="report-to">تا تاریخ</label>
+              <input type="date" id="report-to" class="input" onchange="renderReportPreview()">
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:var(--space-md);">
+            <button type="button" class="btn btn-primary" onclick="downloadReportCSV()">
+              <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+              <span>دانلود خروجی اکسل / CSV فارسی</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="printPDFReport()">
+              <i data-lucide="printer" aria-hidden="true"></i>
+              <span>چاپ / ذخیره PDF فارسی</span>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="exportChartPNG()">
+              <i data-lucide="image" aria-hidden="true"></i>
+              <span>ذخیره تصویر نمودار قدرت (PNG)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card" id="report-preview-card"></div>
+      </section>
+    </main>
+
+    <!-- Mobile 5-Tab Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="منوی پایین موبایل">
+      <button type="button" class="bottom-nav-btn is-active" data-view="dashboard" onclick="switchView('dashboard')">
+        <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+        <span>داشبورد</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="plan" onclick="switchView('plan')">
+        <i data-lucide="calendar-check" aria-hidden="true"></i>
+        <span>برنامه</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="active" onclick="switchView('active')">
+        <i data-lucide="flame" aria-hidden="true"></i>
+        <span>تمرین</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="analytics" onclick="switchView('analytics')">
+        <i data-lucide="line-chart" aria-hidden="true"></i>
+        <span>تحلیل</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="profile" onclick="switchView('profile')">
+        <i data-lucide="user-cog" aria-hidden="true"></i>
+        <span>پروفایل</span>
+      </button>
+    </nav>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // ذخیره در مرورگر و دانلود فایل
+    if (!window.notebookAppApi) {
+      var KEY='gymtracker-state';
+      var dl = window.claude && window.claude.use ? window.claude.use('downloads') : null;
+      window.notebookAppApi = {
+        getAppState: async function(){ var s=localStorage.getItem(KEY); return s?JSON.parse(s):null; },
+        setAppState: async function(s){ localStorage.setItem(KEY, JSON.stringify(s)); },
+        triggerFileDownload: async function(f){
+          var data=f.content;
+          if (f.encoding==='base64') data=new Uint8Array(Array.from(atob(data),function(c){return c.charCodeAt(0)}));
+          var blob=new Blob([data],{type:f.contentType});
+          try {
+            if (dl) { var d=await dl; if(!d) throw 0; await d.save({filename:f.filename,data:blob}); }
+            else { var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=f.filename; a.click(); }
+          } catch(e) { showToast('فایل ذخیره نشد.','alert'); }
+        }
+      };
+    }
+    // روشن نگه داشتن صفحه هنگام تمرین
+    var wakeLock=null;
+    async function keepAwake(){ try{ if(document.visibilityState==='visible' && getUserData().activeWorkout && (!wakeLock||wakeLock.released)) wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
+    document.addEventListener('click',keepAwake); document.addEventListener('visibilitychange',keepAwake);
+  </script>
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, JALALI CALENDAR ENGINE & LOCALIZATION DICTIONARY
+       ========================================================================= */
+    var PERSIAN_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+    var JALALI_MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    var MUSCLE_GROUPS = ['سینه', 'پشت و زیر بغل', 'سرشانه', 'جلو بازو', 'پشت بازو', 'پا و همسترینگ', 'شکم و میان‌تنه', 'ساعد و مچ', 'سایر'];
+
+    var I18N = {
+      fa: {
+        app_title: 'جیم‌ترکر پرو',
+        quick_start: 'شروع تمرین امروز',
+        nav_dashboard: 'داشبورد',
+        nav_plan: 'برنامه تمرینی',
+        nav_active: 'تمرین فعال',
+        nav_analytics: 'تحلیل و نمودار',
+        nav_profile: 'پروفایل',
+        nav_library: 'کتابخانه حرکات',
+        nav_calendar: 'تقویم جلالی',
+        nav_body: 'وزن و سایز',
+        nav_ai: 'تحلیل هوشمند',
+        nav_reports: 'گزارش و خروجی',
+        dash_title: 'داشبورد وضعیت تمرین'
+      },
+      en: {
+        app_title: 'Gym Tracker Pro',
+        quick_start: 'Start Today',
+        nav_dashboard: 'Dashboard',
+        nav_plan: 'Workout Plan',
+        nav_active: 'Active Workout',
+        nav_analytics: 'Analytics',
+        nav_profile: 'Profile',
+        nav_library: 'Exercise Library',
+        nav_calendar: 'Jalali Calendar',
+        nav_body: 'Body Metrics',
+        nav_ai: 'AI Insights',
+        nav_reports: 'Reports & Export',
+        dash_title: 'Training Dashboard'
+      }
+    };
+
+    function gregorianToJalali(gy, gm, gd) {
+      var g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      var gy2 = (gm > 2) ? (gy + 1) : gy;
+      var days = 355666 + (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g_d_m[gm - 1];
+      var jy = -1595 + (33 * Math.floor(days / 12053));
+      days %= 12053;
+      jy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        jy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      var jm, jd;
+      if (days < 186) {
+        jm = 1 + Math.floor(days / 31);
+        jd = 1 + (days % 31);
+      } else {
+        jm = 7 + Math.floor((days - 186) / 30);
+        jd = 1 + ((days - 186) % 30);
+      }
+      return { jy: jy, jm: jm, jd: jd };
+    }
+
+    function jalaliToGregorian(jy, jm, jd) {
+      jy += 1595;
+      var days = -355668 + (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      var gy = 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * Math.floor(--days / 36524);
+        days %= 36524;
+        if (days >= 365) days++;
+      }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        gy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      var gd = days + 1;
+      var sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      var gm = 0;
+      for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+      return { gy: gy, gm: gm, gd: gd };
+    }
+
+    function isJalaliLeapYear(jy) {
+      var g = jalaliToGregorian(jy, 12, 30);
+      var j = gregorianToJalali(g.gy, g.gm, g.gd);
+      return j.jy === jy && j.jm === 12 && j.jd === 30;
+    }
+
+    function getJalaliMonthLength(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeapYear(jy) ? 30 : 29;
+    }
+
+    function isoFromDate(d) {
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    function dateFromISO(iso) {
+      var parts = iso.split('-');
+      return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0);
+    }
+
+    function getPersianDayIndex(d) {
+      return (d.getDay() + 1) % 7;
+    }
+
+    function formatJalaliFull(iso) {
+      if (!iso) return '—';
+      var d = dateFromISO(iso);
+      var j = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      var pDay = PERSIAN_DAYS[getPersianDayIndex(d)];
+      return pDay + ' ' + toPersianDigits(j.jd) + ' ' + JALALI_MONTHS[j.jm - 1] + ' ' + toPersianDigits(j.jy);
+    }
+
+    function formatJalaliShort(iso) {
+      if (!iso) return '—';
+      var d = dateFromISO(iso);
+      var j = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      return toPersianDigits(j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0'));
+    }
+
+    function toPersianDigits(val) {
+      var str = String(val);
+      var digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return str.replace(/[0-9]/g, function(w) { return digits[Number(w)]; });
+    }
+
+    function uid(prefix) {
+      return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================================
+       2. DEFAULT SEED DATA (FROM USER SAVED NOTE — EMPTY HISTORY)
+       ========================================================================= */
+    function buildDefaultExercises() {
+      return [
+        { id: 'ex_incline_press', name: 'پرس بالاسینه', muscle: 'سینه', secondary: 'سرشانه قدامی، پشت بازو', equipment: 'هالتر / دمبل', category: 'چندمفصلی', instructions: 'زاویه نیمکت ۳۰ درجه، کنترل فاز منفی و تماس کامل با سینه بالا.', notes: '', custom: false },
+        { id: 'ex_flat_bench', name: 'پرس سینه تخت', muscle: 'سینه', secondary: 'پشت بازو، سرشانه قدامی', equipment: 'هالتر / دمبل', category: 'چندمفصلی', instructions: 'قوس کنترل‌شده کمر، کتف‌ها منقبض روی میز.', notes: '', custom: false },
+        { id: 'ex_assisted_pullup', name: 'بارفیکس کمکی', muscle: 'پشت و زیر بغل', secondary: 'جلو بازو', equipment: 'دستگاه', category: 'چندمفصلی', instructions: 'کشش کامل از کتف تا چانه بالای میله.', notes: '', custom: false },
+        { id: 'ex_neutral_pullup', name: 'بارفیکس کمکی دست خنثی', muscle: 'پشت و زیر بغل', secondary: 'جلو بازو، ساعد', equipment: 'دستگاه', category: 'چندمفصلی', instructions: 'کف دست‌ها روبروی هم، تمرکز روی لاتیسیموس.', notes: '', custom: false },
+        { id: 'ex_shoulder_press', name: 'پرس سرشانه', muscle: 'سرشانه', secondary: 'پشت بازو', equipment: 'دمبل / دستگاه', category: 'چندمفصلی', instructions: 'شکم سفت، پرس عمودی بدون قوس اضافی کمر.', notes: '', custom: false },
+        { id: 'ex_seated_row', name: 'زیر بغل قایقی', muscle: 'پشت و زیر بغل', secondary: 'جلو بازو، سرشانه خلفی', equipment: 'سیمکش', category: 'چندمفصلی', instructions: 'کشش دسته به سمت ناف با جمع کردن کتف‌ها.', notes: '', custom: false },
+        { id: 'ex_row_short', name: 'قایقی', muscle: 'پشت و زیر بغل', secondary: 'جلو بازو', equipment: 'سیمکش', category: 'چندمفصلی', instructions: 'ثبات تنه و مکث یک ثانیه‌ای در انتهای کشش.', notes: '', custom: false },
+        { id: 'ex_chest_fly', name: 'فلای سینه', muscle: 'سینه', secondary: 'سرشانه قدامی', equipment: 'دستگاه / دمبل', category: 'تک‌مفصلی', instructions: 'خم جزیی آرنج‌ها، کشش عمیق در سینه.', notes: '', custom: false },
+        { id: 'ex_reverse_fly', name: 'فلای معکوس', muscle: 'سرشانه', secondary: 'پشت و زیر بغل', equipment: 'دستگاه / دمبل', category: 'تک‌مفصلی', instructions: 'تمرکز بر دلتوئید خلفی بدون تاب دادن تنه.', notes: '', custom: false },
+        { id: 'ex_lateral_raise', name: 'نشر جانب', muscle: 'سرشانه', secondary: 'تراپز', equipment: 'دمبل', category: 'تک‌مفصلی', instructions: 'بالا آوردن دمبل تا هم‌سطح شانه با کنترل.', notes: '', custom: false },
+        { id: 'ex_y_raise', name: 'نشر وای', muscle: 'سرشانه', secondary: 'ذوزنقه‌ای تحتانی', equipment: 'دمبل / سیمکش', category: 'تک‌مفصلی', instructions: 'بالا بردن دست‌ها به شکل Y برای سرشانه و ثبات کتف.', notes: '', custom: false },
+        { id: 'ex_triceps_pushdown', name: 'پشت بازو سیمکش', muscle: 'پشت بازو', secondary: '', equipment: 'سیمکش', category: 'تک‌مفصلی', instructions: 'آرنج چسبیده به پهلو، باز شدن کامل مفصل.', notes: '', custom: false },
+        { id: 'ex_skull_crusher', name: 'پشت بازو skull crusher', muscle: 'پشت بازو', secondary: '', equipment: 'هالتر خم / دمبل', category: 'تک‌مفصلی', instructions: 'پایین آوردن وزنه به بالای سر یا پیشانی با ثبات بازوها.', notes: '', custom: false },
+        { id: 'ex_preacher_curl', name: 'جلو بازو میز خم', muscle: 'جلو بازو', secondary: 'ساعد', equipment: 'هالتر / دمبل', category: 'تک‌مفصلی', instructions: 'پشت بازو فیکس روی پد میز لاری.', notes: '', custom: false },
+        { id: 'ex_hammer_curl', name: 'جلو بازو چکشی', muscle: 'جلو بازو', secondary: 'ساعد و مچ', equipment: 'دمبل', category: 'تک‌مفصلی', instructions: 'گرفتن خنثی دمبل برای براکیالیس و ساعد.', notes: '', custom: false },
+        { id: 'ex_wrist_curl', name: 'رست کرل', muscle: 'ساعد و مچ', secondary: '', equipment: 'دمبل / هالتر', category: 'تک‌مفصلی', instructions: 'خم کردن مچ به سمت بالا برای عضلات خم‌کننده ساعد.', notes: '', custom: false },
+        { id: 'ex_rev_wrist_curl', name: 'معکوس رست کرل', muscle: 'ساعد و مچ', secondary: '', equipment: 'دمبل / هالتر', category: 'تک‌مفصلی', instructions: 'بالا آوردن پشت دست برای عضلات بازکننده ساعد.', notes: '', custom: false },
+        { id: 'ex_crunch', name: 'کرانچ', muscle: 'شکم و میان‌تنه', secondary: '', equipment: 'وزن بدن / سیمکش', category: 'تک‌مفصلی', instructions: 'انقباض کامل شکم با بازدم در بالا.', notes: '', custom: false },
+        { id: 'ex_face_pull', name: 'فیس پول', muscle: 'سرشانه', secondary: 'پشت و زیر بغل', equipment: 'سیمکش', category: 'تک‌مفصلی', instructions: 'کشش طناب به سمت پیشانی با چرخش خارجی شانه.', notes: '', custom: false },
+        { id: 'ex_lat_pulldown', name: 'لت پول داون', muscle: 'پشت و زیر بغل', secondary: 'جلو بازو', equipment: 'سیمکش', category: 'چندمفصلی', instructions: 'کشش میله به بالای سینه با پایین آوردن کتف‌ها.', notes: '', custom: false }
+      ];
+    }
+
+    function makePlanEx(name, muscle, sets, reps, restSec) {
+      return {
+        id: uid('pex'),
+        name: name,
+        muscle: muscle,
+        secondary: '',
+        targetSets: sets,
+        targetReps: reps || '8-12',
+        suggestedWeight: '',
+        restSeconds: restSec || 90,
+        notes: '',
+        enabled: true
+      };
+    }
+
+    function buildDefaultPlanDays() {
+      return { '0': [], '1': [], '2': [], '3': [], '4': [], '5': [], '6': [] };
+    }
+
+    function createDefaultUserData() {
+      return {
+        activePlanId: 'plan_default',
+        plans: [
+          {
+            id: 'plan_default',
+            name: 'برنامه من',
+            createdAt: isoFromDate(new Date()),
+            days: buildDefaultPlanDays()
+          }
+        ],
+        exercises: buildDefaultExercises(),
+        sessions: [],
+        activeWorkout: null,
+        measurements: [],
+        reschedules: {},
+        settings: {
+          defaultRestSeconds: 90,
+          autoStartRest: true,
+          soundEnabled: true,
+          weightStep: 2.5
+        }
+      };
+    }
+
+    function createDefaultAppState() {
+      return {
+        version: 1,
+        lang: 'fa',
+        activeUserId: 'user_main',
+        users: [
+          {
+            id: 'user_main',
+            name: 'کاربر اصلی',
+            goal: 'تناسب اندام و افزایش قدرت',
+            targetWeight: 75,
+            createdAt: isoFromDate(new Date())
+          }
+        ],
+        userData: {
+          user_main: createDefaultUserData()
+        }
+      };
+    }
+
+    /* =========================================================================
+       3. GLOBAL RUNTIME STATE & PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    var appState = createDefaultAppState();
+    var currentView = 'dashboard';
+    var selectedPlanDay = 0;
+    var selectedLibraryExId = null;
+    var dragSrcIdx = null;
+
+    var calCurrentJalali = (function() {
+      var now = new Date();
+      return gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    })();
+    var calSelectedISO = isoFromDate(new Date());
+
+    var stopwatchInterval = null;
+    var restInterval = null;
+    var restRemainingSec = 90;
+    var restPaused = false;
+
+    var chartInstances = {};
+
+    function getUserData() {
+      if (!appState.userData[appState.activeUserId]) {
+        appState.userData[appState.activeUserId] = createDefaultUserData();
+      }
+      return appState.userData[appState.activeUserId];
+    }
+
+    function getActivePlan() {
+      var ud = getUserData();
+      var found = ud.plans.find(function(p) { return p.id === ud.activePlanId; });
+      if (!found && ud.plans.length > 0) {
+        found = ud.plans[0];
+        ud.activePlanId = found.id;
+      }
+      return found;
+    }
+
+    async function persistState() {
+      var chip = document.getElementById('sync-status-chip');
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+        if (chip) {
+          chip.textContent = appState.lang === 'en' ? 'Saved' : 'ذخیره خودکار انجام شد';
+          chip.dataset.status = 'ok';
+        }
+      } catch (err) {
+        if (chip) {
+          chip.textContent = 'خطا در همگام‌سازی';
+          chip.dataset.status = 'alert';
+        }
+      }
+    }
+
+    function showToast(msg, type) {
+      var el = document.getElementById('global-toast');
+      var txt = document.getElementById('global-toast-text');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.dataset.type = type || 'ok';
+      el.style.display = 'flex';
+      setTimeout(function() {
+        if (el) el.style.display = 'none';
+      }, 4500);
+    }
+
+    function hideToast() {
+      var el = document.getElementById('global-toast');
+      if (el) el.style.display = 'none';
+    }
+
+    /* =========================================================================
+       4. NAVIGATION & LANGUAGE
+       ========================================================================= */
+    function switchView(viewName) {
+      currentView = viewName;
+      var panels = document.querySelectorAll('.view-panel');
+      panels.forEach(function(p) {
+        p.classList.toggle('is-visible', p.id === 'view-' + viewName);
+      });
+
+      document.querySelectorAll('.nav-tab, .bottom-nav-btn').forEach(function(btn) {
+        btn.classList.toggle('is-active', btn.dataset.view === viewName);
+      });
+
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'fa' ? 'en' : 'fa';
+      var dict = I18N[appState.lang];
+      document.documentElement.lang = appState.lang;
+      document.documentElement.dir = appState.lang === 'fa' ? 'rtl' : 'ltr';
+      var titleEl = document.getElementById('app-title-text');
+      if (titleEl) titleEl.textContent = dict.app_title;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      persistState();
+      renderCurrentView();
+    }
+
+    function renderHeaderMeta() {
+      var todayISO = isoFromDate(new Date());
+      var jEl = document.getElementById('header-jalali-today');
+      if (jEl) jEl.textContent = formatJalaliFull(todayISO);
+
+      var u = appState.users.find(function(x) { return x.id === appState.activeUserId; });
+      var uEl = document.getElementById('header-active-user');
+      if (uEl && u) uEl.textContent = 'کاربر: ' + u.name;
+
+      var ud = getUserData();
+      var pill = document.getElementById('btn-active-workout-pill');
+      var quickBtn = document.getElementById('btn-header-quick-start');
+      if (pill) pill.style.display = ud.activeWorkout ? 'inline-flex' : 'none';
+      if (quickBtn) {
+        var span = quickBtn.querySelector('span');
+        if (span) span.textContent = ud.activeWorkout ? 'ادامه تمرین فعال' : I18N[appState.lang].quick_start;
+      }
+    }
+
+    function renderCurrentView() {
+      renderHeaderMeta();
+      if (currentView === 'dashboard') renderDashboard();
+      else if (currentView === 'plan') renderPlanner();
+      else if (currentView === 'active') renderActiveWorkout();
+      else if (currentView === 'analytics') renderAnalytics();
+      else if (currentView === 'profile') renderProfile();
+      else if (currentView === 'library') renderLibrary();
+      else if (currentView === 'calendar') renderCalendar();
+      else if (currentView === 'body') renderBodyTracking();
+      else if (currentView === 'ai') renderAIPanel();
+      else if (currentView === 'reports') renderReportsView();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    /* =========================================================================
+       5. METRICS & ANALYTICS CALCULATION ENGINE (STRICTLY REAL DATA)
+       ========================================================================= */
+    function calcSetVolume(setObj) {
+      if (!setObj || !setObj.completed || setObj.type === 'warmup') return 0;
+      var w = Number(setObj.weight) || 0;
+      var r = Number(setObj.reps) || 0;
+      return w * r;
+    }
+
+    function calcSessionVolume(session) {
+      if (!session || !Array.isArray(session.exercises)) return 0;
+      var total = 0;
+      session.exercises.forEach(function(ex) {
+        (ex.sets || []).forEach(function(s) { total += calcSetVolume(s); });
+      });
+      return Math.round(total);
+    }
+
+    function calcE1RM(weight, reps) {
+      var w = Number(weight) || 0;
+      var r = Number(reps) || 0;
+      if (w <= 0 || r <= 0) return 0;
+      if (r === 1) return w;
+      return Math.round(w * (1 + r / 30) * 10) / 10;
+    }
+
+    function getStartOfJalaliWeekISO(refDate) {
+      var d = new Date(refDate.getTime());
+      var pIdx = getPersianDayIndex(d);
+      d.setDate(d.getDate() - pIdx);
+      return isoFromDate(d);
+    }
+
+    function getExerciseHistoryMap(sessions) {
+      var map = {};
+      var sorted = (sessions || []).slice().sort(function(a, b) {
+        return a.date.localeCompare(b.date);
+      });
+      sorted.forEach(function(sess) {
+        (sess.exercises || []).forEach(function(ex) {
+          var key = ex.name.trim();
+          if (!map[key]) map[key] = [];
+          var workingSets = (ex.sets || []).filter(function(s) { return s.completed && s.type !== 'warmup'; });
+          if (workingSets.length === 0) return;
+          var maxW = 0, bestE1RM = 0, vol = 0, bestSetStr = '';
+          workingSets.forEach(function(s) {
+            var w = Number(s.weight) || 0;
+            var r = Number(s.reps) || 0;
+            vol += w * r;
+            var e1 = calcE1RM(w, r);
+            if (e1 > bestE1RM) {
+              bestE1RM = e1;
+              bestSetStr = w + ' ک‌گ × ' + r;
+            }
+            if (w > maxW) maxW = w;
+          });
+          map[key].push({
+            date: sess.date,
+            sessionId: sess.id,
+            maxWeight: maxW,
+            bestE1RM: bestE1RM,
+            volume: Math.round(vol),
+            bestSet: bestSetStr,
+            setsCount: workingSets.length,
+            muscle: ex.muscle || 'سایر',
+            sets: workingSets,
+            notes: ex.notes || ''
+          });
+        });
+      });
+      return map;
+    }
+
+    function getPreviousExercisePerf(exName) {
+      var ud = getUserData();
+      var hist = getExerciseHistoryMap(ud.sessions);
+      var records = hist[exName.trim()];
+      if (!records || records.length === 0) return null;
+      return records[records.length - 1];
+    }
+
+    /* =========================================================================
+       6. DASHBOARD VIEW
+       ========================================================================= */
+    function renderDashboard() {
+      var ud = getUserData();
+      var plan = getActivePlan();
+      var today = new Date();
+      var todayISO = isoFromDate(today);
+      var todayDayIdx = getPersianDayIndex(today);
+      var startWeekISO = getStartOfJalaliWeekISO(today);
+
+      var sessionsThisWeek = ud.sessions.filter(function(s) {
+        return s.date >= startWeekISO && s.date <= todayISO;
+      });
+      var plannedDaysCount = 0;
+      if (plan) {
+        for (var i = 0; i < 7; i++) {
+          if ((plan.days[String(i)] || []).filter(function(e) { return e.enabled !== false; }).length > 0) plannedDaysCount++;
+        }
+      }
+      var weekVolume = 0;
+      sessionsThisWeek.forEach(function(s) { weekVolume += calcSessionVolume(s); });
+
+      var latestWeight = ud.measurements.length > 0 ? ud.measurements.slice().sort(function(a, b) { return b.date.localeCompare(a.date); })[0] : null;
+
+      var kpisHtml = '' +
+        '<div class="status-card" data-status="' + (sessionsThisWeek.length >= plannedDaysCount && plannedDaysCount > 0 ? 'ok' : '') + '">' +
+          '<span class="kpi-label">تکمیل برنامه هفته جاری</span>' +
+          '<span class="kpi-value">' + toPersianDigits(sessionsThisWeek.length) + ' از ' + toPersianDigits(plannedDaysCount) + '</span>' +
+          '<span class="kpi-caption ' + (sessionsThisWeek.length > 0 ? 'is-ok' : '') + '">' + (plannedDaysCount > 0 ? toPersianDigits(Math.min(100, Math.round((sessionsThisWeek.length / plannedDaysCount) * 100))) + '٪ تکمیل شده' : 'روز تمرینی تنظیم نشده') + '</span>' +
+        '</div>' +
+        '<div class="status-card" data-status="' + (ud.sessions.length > 0 ? 'ok' : '') + '">' +
+          '<span class="kpi-label">کل جلسات ثبت‌شده</span>' +
+          '<span class="kpi-value">' + toPersianDigits(ud.sessions.length) + '</span>' +
+          '<span class="kpi-caption">جلسه تمرینی تکمیل‌شده واقعی</span>' +
+        '</div>' +
+        '<div class="status-card">' +
+          '<span class="kpi-label">حجم تمرین هفته جاری</span>' +
+          '<span class="kpi-value"><bdi dir="ltr">' + toPersianDigits(weekVolume.toLocaleString()) + '</bdi> <small style="font-size:0.8rem;">ک‌گ</small></span>' +
+          '<span class="kpi-caption">مجموع وزنه × تکرار ست‌های اصلی</span>' +
+        '</div>' +
+        '<div class="status-card" data-status="' + (latestWeight && latestWeight.weight ? 'ok' : 'warn') + '">' +
+          '<span class="kpi-label">وزن فعلی بدن</span>' +
+          '<span class="kpi-value">' + (latestWeight && latestWeight.weight ? toPersianDigits(latestWeight.weight) + ' ک‌گ' : 'ثبت نشده') + '</span>' +
+          '<span class="kpi-caption">' + (latestWeight ? 'ثبت‌شده در ' + formatJalaliShort(latestWeight.date) : 'از بخش وزن و سایز ثبت کنید') + '</span>' +
+        '</div>';
+
+      var kpiContainer = document.getElementById('dash-kpis');
+      if (kpiContainer) kpiContainer.innerHTML = kpisHtml;
+
+      var startBtnLabel = document.getElementById('dash-start-btn-label');
+      if (startBtnLabel) startBtnLabel.textContent = ud.activeWorkout ? 'ادامه تمرین ناتمام' : 'شروع تمرین امروز';
+
+      // Today's scheduled workout
+      var todayCard = document.getElementById('dash-today-card');
+      if (todayCard) {
+        var effectiveDayIdx = ud.reschedules[todayISO] ? Number(ud.reschedules[todayISO].targetDayIdx) : todayDayIdx;
+        var todayExercises = plan ? (plan.days[String(effectiveDayIdx)] || []).filter(function(e) { return e.enabled !== false; }) : [];
+        var html = '<div class="section-head"><h2 class="card-title" style="margin:0;">برنامه امروز (' + PERSIAN_DAYS[todayDayIdx] + ')</h2>' +
+          '<span class="chip">' + (todayExercises.length > 0 ? toPersianDigits(todayExercises.length) + ' حرکت' : 'روز استراحت') + '</span></div>';
+
+        if (ud.activeWorkout) {
+          html += '<div class="status-banner" data-type="ok" style="margin-bottom:var(--space-md);">' +
+            '<span>یک تمرین در حال اجرا دارید (' + escapeHtml(ud.activeWorkout.title) + ')</span>' +
+            '<button type="button" class="btn btn-success btn-sm" onclick="switchView(\'active\')">ادامه تمرین</button>' +
+          '</div>';
+        }
+
+        if (todayExercises.length > 0) {
+          html += '<div style="display:flex; flex-direction:column; gap:var(--space-xs); margin-bottom:var(--space-md);">';
+          todayExercises.slice(0, 6).forEach(function(ex, idx) {
+            html += '<div style="display:flex; justify-content:space-between; padding:var(--space-xs) 0; border-bottom:1px solid var(--outline-variant);">' +
+              '<span><strong>' + toPersianDigits(idx + 1) + '. ' + escapeHtml(ex.name) + '</strong> <small style="color:var(--on-surface-variant);">(' + escapeHtml(ex.muscle) + ')</small></span>' +
+              '<span class="chip">' + toPersianDigits(ex.targetSets) + ' ست</span>' +
+            '</div>';
+          });
+          if (todayExercises.length > 6) {
+            html += '<small style="color:var(--on-surface-variant);">و ' + toPersianDigits(todayExercises.length - 6) + ' حرکت دیگر…</small>';
+          }
+          html += '</div><button type="button" class="btn btn-primary" onclick="startWorkoutForPlanDay(' + effectiveDayIdx + ')">شروع این تمرین</button>';
+        } else {
+          html += '<div class="empty-state" style="padding:var(--space-md);">' +
+            '<strong>امروز روز استراحت یا بدون حرکت برنامه‌ریزی‌شده است</strong>' +
+            '<span>می‌توانید تمرین دلخواه شروع کنید یا برنامه یکی از روزهای تمرینی (شنبه، سه‌شنبه، پنج‌شنبه) را اجرا نمایید.</span>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); justify-content:center;">' +
+              '<button type="button" class="btn btn-primary btn-sm" onclick="startWorkoutForPlanDay(0)">اجرای برنامه شنبه</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="startWorkoutForPlanDay(3)">اجرای برنامه سه‌شنبه</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="startWorkoutForPlanDay(5)">اجرای برنامه پنج‌شنبه</button>' +
+              '<button type="button" class="btn btn-ghost btn-sm" onclick="startEmptyWorkout()">تمرین آزاد</button>' +
+            '</div></div>';
+        }
+        todayCard.innerHTML = html;
+      }
+
+      // Personal Records Card
+      var prCard = document.getElementById('dash-pr-card');
+      if (prCard) {
+        var histMap = getExerciseHistoryMap(ud.sessions);
+        var prList = [];
+        Object.keys(histMap).forEach(function(exName) {
+          var recs = histMap[exName];
+          var best = recs.reduce(function(acc, cur) { return cur.bestE1RM > acc.bestE1RM ? cur : acc; }, recs[0]);
+          prList.push({ name: exName, e1rm: best.bestE1RM, bestSet: best.bestSet, date: best.date });
+        });
+        prList.sort(function(a, b) { return b.date.localeCompare(a.date); });
+
+        var prHtml = '<div class="section-head"><h2 class="card-title" style="margin:0;">رکوردهای شخصی اخیر (PR)</h2>' +
+          '<button type="button" class="btn btn-ghost btn-sm" onclick="switchView(\'analytics\')">مشاهده تحلیل</button></div>';
+        if (prList.length === 0) {
+          prHtml += '<div class="empty-state" style="padding:var(--space-md);">' +
+            '<strong>هنوز رکوردی ثبت نشده است</strong>' +
+            '<span>پس از تکمیل اولین جلسه تمرینی، رکوردهای واقعی (e1RM و بهترین ست) اینجا محاسبه می‌شوند.</span></div>';
+        } else {
+          prHtml += '<div style="display:flex; flex-direction:column; gap:var(--space-xs);">';
+          prList.slice(0, 5).forEach(function(p) {
+            prHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-xs) 0; border-bottom:1px solid var(--outline-variant);">' +
+              '<div><strong>' + escapeHtml(p.name) + '</strong><br><small style="color:var(--on-surface-variant);">' + formatJalaliShort(p.date) + '</small></div>' +
+              '<div style="text-align:end;"><span class="chip" data-status="ok"><bdi dir="ltr">e1RM: ' + toPersianDigits(p.e1rm) + ' kg</bdi></span><br><small>' + toPersianDigits(p.bestSet) + '</small></div>' +
+            '</div>';
+          });
+          prHtml += '</div>';
+        }
+        prCard.innerHTML = prHtml;
+      }
+
+      // Recent Workouts Card
+      var recCard = document.getElementById('dash-recent-card');
+      if (recCard) {
+        var recent = ud.sessions.slice().sort(function(a, b) { return b.date.localeCompare(a.date); }).slice(0, 5);
+        var rHtml = '<div class="section-head"><h2 class="card-title" style="margin:0;">فعالیت‌های تمرینی اخیر</h2>' +
+          '<button type="button" class="btn btn-ghost btn-sm" onclick="switchView(\'calendar\')">تقویم جلالی</button></div>';
+        if (recent.length === 0) {
+          rHtml += '<div class="empty-state" style="padding:var(--space-md);">' +
+            '<strong>تاریخچه تمرینی خالی است</strong>' +
+            '<span>هیچ داده آزمایشی یا جعلی ساخته نشده است. تمرین امروز را شروع کنید تا سابقه واقعی شما ثبت شود.</span></div>';
+        } else {
+          rHtml += '<div style="display:flex; flex-direction:column; gap:var(--space-xs);">';
+          recent.forEach(function(s) {
+            var vol = calcSessionVolume(s);
+            rHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-xs) 0; border-bottom:1px solid var(--outline-variant);">' +
+              '<div><strong>' + escapeHtml(s.title) + '</strong><br><small style="color:var(--on-surface-variant);">' + formatJalaliFull(s.date) + '</small></div>' +
+              '<span class="chip">' + toPersianDigits(vol.toLocaleString()) + ' ک‌گ حجم</span>' +
+            '</div>';
+          });
+          rHtml += '</div>';
+        }
+        recCard.innerHTML = rHtml;
+      }
+
+      // Upcoming Sessions Card
+      var upCard = document.getElementById('dash-upcoming-card');
+      if (upCard) {
+        var uHtml = '<div class="section-head"><h2 class="card-title" style="margin:0;">جلسات پیش‌رو در ۷ روز آینده</h2>' +
+          '<button type="button" class="btn btn-ghost btn-sm" onclick="switchView(\'plan\')">ویرایش برنامه</button></div>';
+        var upcomingItems = [];
+        for (var offset = 1; offset <= 7; offset++) {
+          var d = new Date(today.getTime());
+          d.setDate(d.getDate() + offset);
+          var iso = isoFromDate(d);
+          var dayIdx = ud.reschedules[iso] ? Number(ud.reschedules[iso].targetDayIdx) : getPersianDayIndex(d);
+          var exs = plan ? (plan.days[String(dayIdx)] || []).filter(function(e) { return e.enabled !== false; }) : [];
+          if (exs.length > 0) {
+            upcomingItems.push({ iso: iso, dayName: PERSIAN_DAYS[getPersianDayIndex(d)], count: exs.length, firstEx: exs[0].name });
+          }
+        }
+        if (upcomingItems.length === 0) {
+          uHtml += '<div class="empty-state" style="padding:var(--space-md);"><strong>جلسه‌ای در برنامه فعلی نیست</strong></div>';
+        } else {
+          uHtml += '<div style="display:flex; flex-direction:column; gap:var(--space-xs);">';
+          upcomingItems.forEach(function(item) {
+            uHtml += '<div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-xs) 0; border-bottom:1px solid var(--outline-variant);">' +
+              '<div><strong>' + formatJalaliFull(item.iso) + '</strong><br><small style="color:var(--on-surface-variant);">شروع با: ' + escapeHtml(item.firstEx) + '</small></div>' +
+              '<span class="chip">' + toPersianDigits(item.count) + ' حرکت</span>' +
+            '</div>';
+          });
+          uHtml += '</div>';
+        }
+        upCard.innerHTML = uHtml;
+      }
+    }
+
+    /* =========================================================================
+       7. WEEKLY WORKOUT PLANNER (CUSTOM NAMES, DRAG/DROP, COPY, MOVE)
+       ========================================================================= */
+    function populateMuscleSelect(selectId, includeAll) {
+      var sel = document.getElementById(selectId);
+      if (!sel) return;
+      var html = includeAll ? '<option value="all">همه عضلات</option>' : '';
+      MUSCLE_GROUPS.forEach(function(m) {
+        html += '<option value="' + escapeHtml(m) + '">' + escapeHtml(m) + '</option>';
+      });
+      sel.innerHTML = html;
+    }
+
+    function renderPlanner() {
+      var ud = getUserData();
+      var plan = getActivePlan();
+      populateMuscleSelect('plan-ex-muscle', false);
+
+      var planSel = document.getElementById('plan-selector');
+      if (planSel) {
+        planSel.innerHTML = ud.plans.map(function(p) {
+          return '<option value="' + p.id + '" ' + (p.id === plan.id ? 'selected' : '') + '>' + escapeHtml(p.name) + '</option>';
+        }).join('');
+      }
+
+      var delBtn = document.getElementById('btn-delete-plan');
+      if (delBtn) delBtn.disabled = ud.plans.length <= 1;
+
+      // Day pills
+      var pillsEl = document.getElementById('plan-day-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = PERSIAN_DAYS.map(function(dName, idx) {
+          var cnt = (plan.days[String(idx)] || []).length;
+          return '<button type="button" class="day-pill ' + (selectedPlanDay === idx ? 'is-active' : '') + '" onclick="selectPlanDay(' + idx + ')">' +
+            '<span>' + dName + '</span>' +
+            '<span class="chip" style="padding:1px 8px; font-size:0.72rem;">' + toPersianDigits(cnt) + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      // Move target day select
+      var moveSel = document.getElementById('move-day-target');
+      if (moveSel) {
+        moveSel.innerHTML = PERSIAN_DAYS.map(function(dName, idx) {
+          return '<option value="' + idx + '" ' + (idx === selectedPlanDay ? 'disabled' : '') + '>' + dName + '</option>';
+        }).join('');
+      }
+
+      var dayHeading = document.getElementById('plan-day-heading');
+      if (dayHeading) dayHeading.textContent = 'افزودن حرکت دلخواه به برنامه ' + PERSIAN_DAYS[selectedPlanDay];
+
+      var listEl = document.getElementById('plan-exercises-list');
+      var exs = plan.days[String(selectedPlanDay)] || [];
+      var countChip = document.getElementById('plan-day-count-chip');
+      if (countChip) countChip.textContent = toPersianDigits(exs.length) + ' حرکت';
+
+      if (!listEl) return;
+      if (exs.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">' +
+          '<strong>این روز هنوز حرکتی ندارد (روز استراحت)</strong>' +
+          '<span>از فرم بالا نام هر حرکتی را که می‌خواهید بنویسید و به این روز اضافه کنید.</span></div>';
+        return;
+      }
+
+      listEl.innerHTML = exs.map(function(ex, idx) {
+        var copyOptions = PERSIAN_DAYS.map(function(dName, dIdx) {
+          return dIdx === selectedPlanDay ? '' : '<option value="' + dIdx + '">' + dName + '</option>';
+        }).join('');
+
+        return '<div class="plan-exercise-item ' + (ex.enabled === false ? 'is-disabled' : '') + '" draggable="true" data-idx="' + idx + '" ondragstart="onPlanDragStart(event, ' + idx + ')" ondragover="onPlanDragOver(event)" ondrop="onPlanDrop(event, ' + idx + ')">' +
+          '<div style="flex:1; min-width:220px;">' +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-xs); margin-bottom:4px;">' +
+              '<span style="color:var(--on-surface-variant); font-weight:700;">' + toPersianDigits(idx + 1) + '.</span>' +
+              '<strong style="font-size:1.02rem;">' + escapeHtml(ex.name) + '</strong>' +
+              '<span class="chip">' + escapeHtml(ex.muscle) + '</span>' +
+              (ex.enabled === false ? '<span class="chip" data-status="warn">غیرفعال</span>' : '') +
+            '</div>' +
+            '<div style="font-size:0.85rem; color:var(--on-surface-variant);">' +
+              'هدف: <strong>' + toPersianDigits(ex.targetSets) + ' ست</strong> × ' + toPersianDigits(ex.targetReps) + ' تکرار' +
+              ' • استراحت: ' + toPersianDigits(ex.restSeconds) + ' ثانیه' +
+              (ex.suggestedWeight ? ' • وزنه پیشنهادی: ' + toPersianDigits(ex.suggestedWeight) + ' ک‌گ' : '') +
+              (ex.notes ? ' • یادداشت: ' + escapeHtml(ex.notes) : '') +
+            '</div>' +
+            '<div id="edit-plan-ex-' + ex.id + '" style="display:none; margin-top:var(--space-sm); padding:var(--space-sm); background:var(--surface-container-low); border-radius:var(--rounded);">' +
+              '<div class="form-grid">' +
+                '<div class="field"><label for="edit-name-' + ex.id + '">نام جدید حرکت</label><input type="text" id="edit-name-' + ex.id + '" class="input" value="' + escapeHtml(ex.name) + '"></div>' +
+                '<div class="field"><label for="edit-sets-' + ex.id + '">ست</label><input type="number" id="edit-sets-' + ex.id + '" class="input" value="' + ex.targetSets + '" min="1" max="20"></div>' +
+                '<div class="field"><label for="edit-reps-' + ex.id + '">تکرار</label><input type="text" id="edit-reps-' + ex.id + '" class="input" value="' + escapeHtml(ex.targetReps) + '"></div>' +
+                '<div class="field"><label for="edit-rest-' + ex.id + '">استراحت (ث)</label><input type="number" id="edit-rest-' + ex.id + '" class="input" value="' + ex.restSeconds + '"></div>' +
+                '<div class="field"><label for="edit-notes-' + ex.id + '">یادداشت</label><input type="text" id="edit-notes-' + ex.id + '" class="input" value="' + escapeHtml(ex.notes || '') + '"></div>' +
+                '<button type="button" class="btn btn-success btn-sm" onclick="savePlanExEdit(\'' + ex.id + '\')">ذخیره تغییرات</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-xs);">' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="movePlanEx(' + idx + ', -1)" title="بالا" ' + (idx === 0 ? 'disabled' : '') + '>▲</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="movePlanEx(' + idx + ', 1)" title="پایین" ' + (idx === exs.length - 1 ? 'disabled' : '') + '>▼</button>' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="togglePlanExEdit(\'' + ex.id + '\')">تغییر نام / ویرایش</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="togglePlanExEnabled(\'' + ex.id + '\')">' + (ex.enabled === false ? 'فعال‌سازی' : 'غیرفعال') + '</button>' +
+            '<select class="select" style="min-height:36px; width:auto; padding:4px 8px;" onchange="copyPlanExToDay(\'' + ex.id + '\', this.value); this.value=\'\';" aria-label="کپی به روز دیگر">' +
+              '<option value="">کپی به…</option>' + copyOptions +
+            '</select>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deletePlanEx(\'' + ex.id + '\')">حذف</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function selectPlanDay(idx) {
+      selectedPlanDay = idx;
+      renderPlanner();
+    }
+
+    function selectPlan(planId) {
+      var ud = getUserData();
+      ud.activePlanId = planId;
+      persistState();
+      renderPlanner();
+      showToast('برنامه تمرینی تغییر یافت.');
+    }
+
+    function createNewPlanPrompt() {
+      var inp = document.getElementById('new-plan-name-input');
+      if (inp) inp.focus();
+    }
+
+    function createPlanFromInput() {
+      var inp = document.getElementById('new-plan-name-input');
+      var name = inp ? inp.value.trim() : '';
+      if (!name) {
+        showToast('لطفاً نام برنامه جدید را وارد کنید.', 'alert');
+        return;
+      }
+      var ud = getUserData();
+      var newPlan = {
+        id: uid('plan'),
+        name: name,
+        createdAt: isoFromDate(new Date()),
+        days: { '0': [], '1': [], '2': [], '3': [], '4': [], '5': [], '6': [] }
+      };
+      ud.plans.push(newPlan);
+      ud.activePlanId = newPlan.id;
+      if (inp) inp.value = '';
+      persistState();
+      renderPlanner();
+      showToast('برنامه «' + name + '» ساخته شد.');
+    }
+
+    function duplicateCurrentPlan() {
+      var ud = getUserData();
+      var plan = getActivePlan();
+      var copy = JSON.parse(JSON.stringify(plan));
+      copy.id = uid('plan');
+      copy.name = plan.name + ' (کپی)';
+      copy.createdAt = isoFromDate(new Date());
+      Object.keys(copy.days).forEach(function(d) {
+        copy.days[d].forEach(function(e) { e.id = uid('pex'); });
+      });
+      ud.plans.push(copy);
+      ud.activePlanId = copy.id;
+      persistState();
+      renderPlanner();
+      showToast('برنامه هفتگی با موفقیت کپی شد.');
+    }
+
+    function deleteCurrentPlan(btn) {
+      var ud = getUserData();
+      if (ud.plans.length <= 1) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'تأیید حذف برنامه؟';
+        setTimeout(function() { if (btn) { btn.dataset.armed = 'false'; btn.textContent = 'حذف برنامه'; } }, 3500);
+        return;
+      }
+      ud.plans = ud.plans.filter(function(p) { return p.id !== ud.activePlanId; });
+      ud.activePlanId = ud.plans[0].id;
+      btn.dataset.armed = 'false';
+      btn.textContent = 'حذف برنامه';
+      persistState();
+      renderPlanner();
+      showToast('برنامه حذف شد.');
+    }
+
+    function showExerciseSuggestions(inputId, listId) {
+      var inp = document.getElementById(inputId);
+      var list = document.getElementById(listId);
+      if (!inp || !list) return;
+      var q = inp.value.trim().toLowerCase();
+      var ud = getUserData();
+      var matches = ud.exercises.filter(function(ex) {
+        return !q || ex.name.toLowerCase().indexOf(q) !== -1 || ex.muscle.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 12);
+
+      var html = '';
+      if (q && !ud.exercises.some(function(ex) { return ex.name.toLowerCase() === q; })) {
+        html += '<button type="button" class="suggestion-item" onclick="pickSuggestedExercise(\'' + inputId + '\', \'' + listId + '\', \'' + escapeHtml(inp.value.trim()) + '\', \'\')">' +
+          '<span><strong>استفاده از نام دلخواه: «' + escapeHtml(inp.value.trim()) + '»</strong></span>' +
+          '<span class="chip" data-status="ok">ساخت حرکت جدید</span>' +
+        '</button>';
+      }
+      matches.forEach(function(ex) {
+        html += '<button type="button" class="suggestion-item" onclick="pickSuggestedExercise(\'' + inputId + '\', \'' + listId + '\', \'' + escapeHtml(ex.name) + '\', \'' + escapeHtml(ex.muscle) + '\')">' +
+          '<span>' + escapeHtml(ex.name) + '</span>' +
+          '<span class="chip">' + escapeHtml(ex.muscle) + '</span>' +
+        '</button>';
+      });
+      list.innerHTML = html;
+      list.classList.toggle('is-open', html.length > 0);
+    }
+
+    function pickSuggestedExercise(inputId, listId, name, muscle) {
+      var inp = document.getElementById(inputId);
+      var list = document.getElementById(listId);
+      if (inp) inp.value = name;
+      if (muscle && inputId === 'plan-ex-name') {
+        var mSel = document.getElementById('plan-ex-muscle');
+        if (mSel) mSel.value = muscle;
+      }
+      if (list) list.classList.remove('is-open');
+    }
+
+    function ensureExerciseInLibrary(name, muscle) {
+      var ud = getUserData();
+      var exists = ud.exercises.some(function(ex) { return ex.name.trim().toLowerCase() === name.trim().toLowerCase(); });
+      if (!exists) {
+        ud.exercises.unshift({
+          id: uid('ex'),
+          name: name.trim(),
+          muscle: muscle || 'سایر',
+          secondary: '',
+          equipment: 'دلخواه',
+          category: 'شخصی',
+          instructions: '',
+          notes: '',
+          custom: true
+        });
+      }
+    }
+
+    function addExerciseToPlanDay() {
+      var name = (document.getElementById('plan-ex-name').value || '').trim();
+      if (!name) {
+        showToast('لطفاً نام حرکت را وارد کنید.', 'alert');
+        return;
+      }
+      var muscle = document.getElementById('plan-ex-muscle').value || 'سایر';
+      var sets = Number(document.getElementById('plan-ex-sets').value) || 3;
+      var reps = (document.getElementById('plan-ex-reps').value || '8-12').trim();
+      var weight = document.getElementById('plan-ex-weight').value;
+      var rest = Number(document.getElementById('plan-ex-rest').value) || 90;
+      var notes = (document.getElementById('plan-ex-notes').value || '').trim();
+
+      var plan = getActivePlan();
+      var exObj = makePlanEx(name, muscle, sets, reps, rest);
+      exObj.suggestedWeight = weight;
+      exObj.notes = notes;
+      plan.days[String(selectedPlanDay)].push(exObj);
+      ensureExerciseInLibrary(name, muscle);
+
+      document.getElementById('plan-ex-name').value = '';
+      document.getElementById('plan-ex-notes').value = '';
+      document.getElementById('plan-ex-suggestions').classList.remove('is-open');
+      persistState();
+      renderPlanner();
+      showToast('حرکت «' + name + '» به ' + PERSIAN_DAYS[selectedPlanDay] + ' اضافه شد.');
+    }
+
+    function togglePlanExEdit(exId) {
+      var box = document.getElementById('edit-plan-ex-' + exId);
+      if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function savePlanExEdit(exId) {
+      var plan = getActivePlan();
+      var list = plan.days[String(selectedPlanDay)] || [];
+      var item = list.find(function(e) { return e.id === exId; });
+      if (!item) return;
+      var newName = (document.getElementById('edit-name-' + exId).value || '').trim();
+      if (!newName) {
+        showToast('نام حرکت نمی‌تواند خالی باشد.', 'alert');
+        return;
+      }
+      item.name = newName;
+      item.targetSets = Number(document.getElementById('edit-sets-' + exId).value) || 3;
+      item.targetReps = (document.getElementById('edit-reps-' + exId).value || '8-12').trim();
+      item.restSeconds = Number(document.getElementById('edit-rest-' + exId).value) || 90;
+      item.notes = (document.getElementById('edit-notes-' + exId).value || '').trim();
+      ensureExerciseInLibrary(newName, item.muscle);
+      persistState();
+      renderPlanner();
+      showToast('نام و جزئیات حرکت ذخیره شد.');
+    }
+
+    function togglePlanExEnabled(exId) {
+      var plan = getActivePlan();
+      var item = (plan.days[String(selectedPlanDay)] || []).find(function(e) { return e.id === exId; });
+      if (!item) return;
+      item.enabled = item.enabled === false ? true : false;
+      persistState();
+      renderPlanner();
+    }
+
+    function deletePlanEx(exId) {
+      var plan = getActivePlan();
+      plan.days[String(selectedPlanDay)] = (plan.days[String(selectedPlanDay)] || []).filter(function(e) { return e.id !== exId; });
+      persistState();
+      renderPlanner();
+      showToast('حرکت از برنامه این روز حذف شد.');
+    }
+
+    function movePlanEx(idx, delta) {
+      var plan = getActivePlan();
+      var arr = plan.days[String(selectedPlanDay)];
+      var target = idx + delta;
+      if (target < 0 || target >= arr.length) return;
+      var temp = arr[idx];
+      arr[idx] = arr[target];
+      arr[target] = temp;
+      persistState();
+      renderPlanner();
+    }
+
+    function onPlanDragStart(ev, idx) {
+      dragSrcIdx = idx;
+      ev.dataTransfer.effectAllowed = 'move';
+    }
+    function onPlanDragOver(ev) {
+      ev.preventDefault();
+    }
+    function onPlanDrop(ev, targetIdx) {
+      ev.preventDefault();
+      if (dragSrcIdx === null || dragSrcIdx === targetIdx) return;
+      var plan = getActivePlan();
+      var arr = plan.days[String(selectedPlanDay)];
+      var moved = arr.splice(dragSrcIdx, 1)[0];
+      arr.splice(targetIdx, 0, moved);
+      dragSrcIdx = null;
+      persistState();
+      renderPlanner();
+    }
+
+    function copyPlanExToDay(exId, targetDay) {
+      if (targetDay === '') return;
+      var plan = getActivePlan();
+      var item = (plan.days[String(selectedPlanDay)] || []).find(function(e) { return e.id === exId; });
+      if (!item) return;
+      var copy = JSON.parse(JSON.stringify(item));
+      copy.id = uid('pex');
+      plan.days[String(targetDay)].push(copy);
+      persistState();
+      renderPlanner();
+      showToast('حرکت به ' + PERSIAN_DAYS[Number(targetDay)] + ' کپی شد.');
+    }
+
+    function moveDayExercises() {
+      var targetDay = document.getElementById('move-day-target').value;
+      if (!targetDay || Number(targetDay) === selectedPlanDay) return;
+      var plan = getActivePlan();
+      var src = plan.days[String(selectedPlanDay)] || [];
+      if (src.length === 0) return;
+      plan.days[String(targetDay)] = plan.days[String(targetDay)].concat(src);
+      plan.days[String(selectedPlanDay)] = [];
+      selectedPlanDay = Number(targetDay);
+      persistState();
+      renderPlanner();
+      showToast('کل حرکات به ' + PERSIAN_DAYS[selectedPlanDay] + ' منتقل شد.');
+    }
+
+    /* =========================================================================
+       8. ACTIVE WORKOUT, TIMERS & SET RECORDING
+       ========================================================================= */
+    function startTodayOrResume() {
+      var ud = getUserData();
+      if (ud.activeWorkout) {
+        switchView('active');
+        return;
+      }
+      var today = new Date();
+      var todayISO = isoFromDate(today);
+      var todayDayIdx = getPersianDayIndex(today);
+      var effectiveIdx = ud.reschedules[todayISO] ? Number(ud.reschedules[todayISO].targetDayIdx) : todayDayIdx;
+      var plan = getActivePlan();
+      var exs = plan ? (plan.days[String(effectiveIdx)] || []).filter(function(e) { return e.enabled !== false; }) : [];
+      if (exs.length > 0) {
+        startWorkoutForPlanDay(effectiveIdx, todayISO);
+      } else {
+        switchView('active');
+      }
+    }
+
+    function startWorkoutForPlanDay(dayIdx, customISO) {
+      var ud = getUserData();
+      var plan = getActivePlan();
+      var exs = plan ? (plan.days[String(dayIdx)] || []).filter(function(e) { return e.enabled !== false; }) : [];
+      var targetDate = customISO || isoFromDate(new Date());
+
+      var activeExs = exs.map(function(pe) {
+        var prev = getPreviousExercisePerf(pe.name);
+        var defaultW = pe.suggestedWeight ? Number(pe.suggestedWeight) : (prev ? prev.maxWeight : 0);
+        var sets = [];
+        for (var s = 0; s < (pe.targetSets || 3); s++) {
+          var prevSet = prev && prev.sets[s] ? prev.sets[s] : null;
+          sets.push({
+            id: uid('set'),
+            type: 'working',
+            weight: prevSet ? prevSet.weight : defaultW,
+            reps: prevSet ? prevSet.reps : 10,
+            rir: prevSet ? prevSet.rir : 2,
+            completed: false,
+            notes: ''
+          });
+        }
+        return {
+          id: uid('wex'),
+          name: pe.name,
+          muscle: pe.muscle,
+          restSeconds: pe.restSeconds || ud.settings.defaultRestSeconds || 90,
+          notes: pe.notes || '',
+          sets: sets
+        };
+      });
+
+      ud.activeWorkout = {
+        id: uid('sess'),
+        title: 'تمرین ' + PERSIAN_DAYS[dayIdx] + ' — ' + plan.name,
+        date: targetDate,
+        startedAtMs: Date.now(),
+        accumulatedMs: 0,
+        isPaused: false,
+        exercises: activeExs
+      };
+
+      persistState();
+      startStopwatchLoop();
+      switchView('active');
+      showToast('جلسه تمرین آغاز شد. موفق باشید!');
+    }
+
+    function startEmptyWorkout(customISO) {
+      var ud = getUserData();
+      ud.activeWorkout = {
+        id: uid('sess'),
+        title: 'تمرین آزاد دلخواه',
+        date: customISO || isoFromDate(new Date()),
+        startedAtMs: Date.now(),
+        accumulatedMs: 0,
+        isPaused: false,
+        exercises: []
+      };
+      persistState();
+      startStopwatchLoop();
+      switchView('active');
+    }
+
+    function getActiveStopwatchMs() {
+      var ud = getUserData();
+      if (!ud.activeWorkout) return 0;
+      var w = ud.activeWorkout;
+      if (w.isPaused) return w.accumulatedMs || 0;
+      return (w.accumulatedMs || 0) + (Date.now() - (w.startedAtMs || Date.now()));
+    }
+
+    function formatDurationHMS(ms) {
+      var totalSec = Math.max(0, Math.floor(ms / 1000));
+      var h = Math.floor(totalSec / 3600);
+      var m = Math.floor((totalSec % 3600) / 60);
+      var s = totalSec % 60;
+      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function startStopwatchLoop() {
+      if (stopwatchInterval) clearInterval(stopwatchInterval);
+      stopwatchInterval = setInterval(function() {
+        var ud = getUserData();
+        if (!ud.activeWorkout) return;
+        var text = formatDurationHMS(getActiveStopwatchMs());
+        var d1 = document.getElementById('stopwatch-display');
+        var d2 = document.getElementById('header-stopwatch-mini');
+        if (d1) d1.textContent = text;
+        if (d2) d2.textContent = text.slice(3);
+      }, 1000);
+    }
+
+    function toggleStopwatch() {
+      var ud = getUserData();
+      if (!ud.activeWorkout) return;
+      var w = ud.activeWorkout;
+      if (w.isPaused) {
+        w.startedAtMs = Date.now();
+        w.isPaused = false;
+      } else {
+        w.accumulatedMs = (w.accumulatedMs || 0) + (Date.now() - (w.startedAtMs || Date.now()));
+        w.isPaused = true;
+      }
+      persistState();
+      renderActiveWorkout();
+    }
+
+    /* Rest Timer + Web Audio Chime */
+    function playRestDoneSound() {
+      var ud = getUserData();
+      if (!ud.settings.soundEnabled) return;
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = new Ctx();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function updateRestDisplay() {
+      var el = document.getElementById('rest-timer-display');
+      if (!el) return;
+      var m = Math.floor(restRemainingSec / 60);
+      var s = restRemainingSec % 60;
+      el.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function startRestTimer(seconds) {
+      restRemainingSec = Math.max(1, Number(seconds) || 90);
+      restPaused = false;
+      updateRestDisplay();
+      if (restInterval) clearInterval(restInterval);
+      var last = Date.now();
+      restInterval = setInterval(function() {
+        var passed = Math.floor((Date.now() - last) / 1000);
+        if (restPaused) { last = Date.now(); return; }
+        if (passed < 1) return;
+        last += passed * 1000;
+        restRemainingSec = Math.max(0, restRemainingSec - passed);
+        updateRestDisplay();
+        if (restRemainingSec === 0) {
+          clearInterval(restInterval);
+          playRestDoneSound();
+          if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+          showToast('زمان استراحت به پایان رسید! آماده ست بعدی باشید.', 'ok');
+        }
+      }, 250);
+    }
+
+    function startCustomRestTimer() {
+      var val = Number(document.getElementById('custom-rest-sec').value) || 90;
+      startRestTimer(val);
+    }
+
+    function toggleRestPause() {
+      restPaused = !restPaused;
+    }
+
+    function resetRestTimer() {
+      if (restInterval) clearInterval(restInterval);
+      restPaused = false;
+      restRemainingSec = getUserData().settings.defaultRestSeconds || 90;
+      updateRestDisplay();
+    }
+
+    function renderActiveWorkout() {
+      var ud = getUserData();
+      var container = document.getElementById('active-workout-container');
+      var headerCtrls = document.getElementById('active-header-controls');
+      var swBar = document.getElementById('workout-stopwatch-bar');
+      var addExCard = document.getElementById('active-add-ex-card');
+      if (!container) return;
+
+      if (!ud.activeWorkout) {
+        if (swBar) swBar.style.display = 'none';
+        if (addExCard) addExCard.style.display = 'none';
+        if (headerCtrls) headerCtrls.innerHTML = '';
+        var plan = getActivePlan();
+        var dayBtns = PERSIAN_DAYS.map(function(dName, idx) {
+          var cnt = plan ? (plan.days[String(idx)] || []).filter(function(e) { return e.enabled !== false; }).length : 0;
+          if (cnt === 0) return '';
+          return '<button type="button" class="btn btn-primary" onclick="startWorkoutForPlanDay(' + idx + ')">شروع برنامه ' + dName + ' (' + toPersianDigits(cnt) + ' حرکت)</button>';
+        }).join('');
+
+        container.innerHTML = '<div class="card">' +
+          '<div class="empty-state">' +
+            '<strong>در حال حاضر تمرین فعالی در جریان نیست</strong>' +
+            '<span>یکی از روزهای برنامه تمرینی خود را انتخاب کنید یا یک جلسه آزاد با حرکات دلخواه بسازید.</span>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); justify-content:center; margin-top:var(--space-sm);">' +
+              dayBtns +
+              '<button type="button" class="btn btn-secondary" onclick="startEmptyWorkout()">شروع تمرین آزاد خالی</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+        return;
+      }
+
+      if (swBar) swBar.style.display = 'flex';
+      if (addExCard) {
+        addExCard.style.display = 'block';
+        populateMuscleSelect('active-add-ex-muscle', false);
+      }
+      var w = ud.activeWorkout;
+      var d1 = document.getElementById('stopwatch-display');
+      if (d1) d1.textContent = formatDurationHMS(getActiveStopwatchMs());
+      var swBtn = document.getElementById('btn-stopwatch-toggle');
+      if (swBtn) swBtn.textContent = w.isPaused ? 'ادامه کرنومتر' : 'توقف موقت';
+
+      if (headerCtrls) {
+        headerCtrls.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" onclick="pauseAndKeepForLater()">ذخیره ناتمام و خروج</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" onclick="discardActiveWorkout(this)">لغو جلسه</button>';
+      }
+
+      var stepVal = ud.settings.weightStep || 2.5;
+      var html = '<div class="card" style="margin-bottom:var(--space-md);">' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="active-workout-title">عنوان جلسه</label><input type="text" id="active-workout-title" class="input" value="' + escapeHtml(w.title) + '" onchange="updateActiveTitle(this.value)"></div>' +
+          '<div class="field"><label for="active-workout-date">تاریخ ثبت جلسه (میلادی / معادل جلالی: ' + formatJalaliShort(w.date) + ')</label><input type="date" id="active-workout-date" class="input" value="' + w.date + '" onchange="updateActiveDate(this.value)"></div>' +
+        '</div>' +
+      '</div>';
+
+      // Exercise Logs
+      html += '<div style="display:flex; flex-direction:column; gap:var(--space-md);">';
+      w.exercises.forEach(function(ex, exIdx) {
+        var prev = getPreviousExercisePerf(ex.name);
+        html += '<div class="exercise-log-card">' +
+          '<div class="section-head" style="margin-bottom:0;">' +
+            '<div style="flex:1;">' +
+              '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-xs);">' +
+                '<strong style="font-size:1.08rem; color:var(--primary);">' + toPersianDigits(exIdx + 1) + '. ' + escapeHtml(ex.name) + '</strong>' +
+                '<span class="chip">' + escapeHtml(ex.muscle || 'سایر') + '</span>' +
+                '<button type="button" class="btn btn-ghost btn-sm" onclick="toggleRenameActiveEx(\'' + ex.id + '\')">تغییر نام حرکت</button>' +
+              '</div>' +
+              '<div id="rename-active-box-' + ex.id + '" style="display:none; margin-top:var(--space-xs); gap:var(--space-xs); flex-wrap:wrap;">' +
+                '<input type="text" id="rename-active-inp-' + ex.id + '" class="input" style="max-width:280px;" value="' + escapeHtml(ex.name) + '">' +
+                '<button type="button" class="btn btn-success btn-sm" onclick="saveRenameActiveEx(\'' + ex.id + '\')">ثبت نام جدید</button>' +
+              '</div>' +
+              '<div style="font-size:0.82rem; color:var(--on-surface-variant); margin-top:4px;">' +
+                (prev ? 'عملکرد جلسه قبل (' + formatJalaliShort(prev.date) + '): <strong>' + toPersianDigits(prev.bestSet) + '</strong>' : 'اولین بار برای این حرکت در سابقه شما') +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; gap:var(--space-xs);">' +
+              '<button type="button" class="btn btn-ghost btn-sm" onclick="startRestTimer(' + (ex.restSeconds || 90) + ')">تایمر (' + toPersianDigits(ex.restSeconds || 90) + 'ث)</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="removeActiveEx(\'' + ex.id + '\')">حذف حرکت</button>' +
+            '</div>' +
+          '</div>';
+
+        html += '<div class="set-row-header">' +
+          '<span>ست</span><span>نوع ست</span><span>وزنه (ک‌گ)</span><span>تکرار</span><span>RIR</span><span>ثبت</span><span>حذف</span>' +
+        '</div>';
+
+        ex.sets.forEach(function(s, sIdx) {
+          var prevSet = prev && prev.sets[sIdx] ? prev.sets[sIdx] : null;
+          html += '<div class="set-row ' + (s.completed ? 'is-done' : '') + '">' +
+            '<div><strong>#' + toPersianDigits(sIdx + 1) + '</strong>' +
+              (prevSet ? '<br><small style="font-size:0.72rem; color:var(--on-surface-variant);">قبلی: ' + toPersianDigits(prevSet.weight) + '×' + toPersianDigits(prevSet.reps) + '</small>' : '') +
+            '</div>' +
+            '<select class="select" style="min-height:40px; padding:4px 8px;" onchange="updateSetField(\'' + ex.id + '\', \'' + s.id + '\', \'type\', this.value)" aria-label="نوع ست">' +
+              '<option value="working" ' + (s.type !== 'warmup' ? 'selected' : '') + '>اصلی</option>' +
+              '<option value="warmup" ' + (s.type === 'warmup' ? 'selected' : '') + '>گرم‌کردن</option>' +
+            '</select>' +
+            '<div class="stepper-group">' +
+              '<button type="button" class="stepper-btn" onclick="stepSetField(\'' + ex.id + '\', \'' + s.id + '\', \'weight\', -' + stepVal + ')">−</button>' +
+              '<input type="number" class="stepper-input" step="0.5" min="0" value="' + s.weight + '" onchange="updateSetField(\'' + ex.id + '\', \'' + s.id + '\', \'weight\', Number(this.value))" aria-label="وزنه به کیلوگرم">' +
+              '<button type="button" class="stepper-btn" onclick="stepSetField(\'' + ex.id + '\', \'' + s.id + '\', \'weight\', ' + stepVal + ')">+</button>' +
+            '</div>' +
+            '<div class="stepper-group">' +
+              '<button type="button" class="stepper-btn" onclick="stepSetField(\'' + ex.id + '\', \'' + s.id + '\', \'reps\', -1)">−</button>' +
+              '<input type="number" class="stepper-input" min="0" max="200" value="' + s.reps + '" onchange="updateSetField(\'' + ex.id + '\', \'' + s.id + '\', \'reps\', Number(this.value))" aria-label="تعداد تکرار">' +
+              '<button type="button" class="stepper-btn" onclick="stepSetField(\'' + ex.id + '\', \'' + s.id + '\', \'reps\', 1)">+</button>' +
+            '</div>' +
+            '<select class="select" style="min-height:40px; padding:4px 8px;" onchange="updateSetField(\'' + ex.id + '\', \'' + s.id + '\', \'rir\', Number(this.value))" aria-label="RIR">' +
+              [0, 1, 2, 3, 4, 5].map(function(rVal) {
+                return '<option value="' + rVal + '" ' + (Number(s.rir) === rVal ? 'selected' : '') + '>RIR ' + toPersianDigits(rVal) + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button type="button" class="check-set-btn ' + (s.completed ? 'is-done' : '') + '" onclick="toggleSetCompleted(\'' + ex.id + '\', \'' + s.id + '\')" aria-label="تکمیل ست">✓</button>' +
+            '<button type="button" class="btn btn-ghost btn-sm" onclick="removeSetFromActive(\'' + ex.id + '\', \'' + s.id + '\')" aria-label="حذف ست">✕</button>' +
+          '</div>';
+        });
+
+        html += '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">' +
+          '<button type="button" class="btn btn-secondary btn-sm" onclick="addSetToActive(\'' + ex.id + '\')">+ افزودن ست</button>' +
+          '<input type="text" class="input" style="max-width:340px; min-height:38px;" placeholder="یادداشت این حرکت در این جلسه..." value="' + escapeHtml(ex.notes || '') + '" onchange="updateActiveExNotes(\'' + ex.id + '\', this.value)">' +
+        '</div></div>';
+      });
+      html += '</div>';
+
+      container.innerHTML = html;
+    }
+
+    function updateActiveTitle(val) {
+      var ud = getUserData();
+      if (ud.activeWorkout) { ud.activeWorkout.title = val.trim() || 'جلسه تمرین'; persistState(); }
+    }
+
+    function updateActiveDate(val) {
+      var ud = getUserData();
+      if (ud.activeWorkout && val) { ud.activeWorkout.date = val; persistState(); renderActiveWorkout(); }
+    }
+
+    function toggleRenameActiveEx(exId) {
+      var box = document.getElementById('rename-active-box-' + exId);
+      if (box) box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function saveRenameActiveEx(exId) {
+      var ud = getUserData();
+      if (!ud.activeWorkout) return;
+      var inp = document.getElementById('rename-active-inp-' + exId);
+      var newName = inp ? inp.value.trim() : '';
+      if (!newName) return;
+      var ex = ud.activeWorkout.exercises.find(function(e) { return e.id === exId; });
+      if (ex) {
+        ex.name = newName;
+        ensureExerciseInLibrary(newName, ex.muscle);
+        persistState();
+        renderActiveWorkout();
+        showToast('نام حرکت در این جلسه به «' + newName + '» تغییر یافت.');
+      }
+    }
+
+    function updateActiveExNotes(exId, val) {
+      var ud = getUserData();
+      if (!ud.activeWorkout) return;
+      var ex = ud.activeWorkout.exercises.find(function(e) { return e.id === exId; });
+      if (ex) { ex.notes = val; persistState(); }
+    }
+
+    function addSetToActive(exId) {
+      var ud = getUserData();
+      var ex = ud.activeWorkout.exercises.find(function(e) { return e.id === exId; });
+      if (!ex) return;
+      var last = ex.sets[ex.sets.length - 1];
+      ex.sets.push({
+        id: uid('set'),
+        type: 'working',
+        weight: last ? last.weight : 0,
+        reps: last ? last.reps : 10,
+        rir: last ? last.rir : 2,
+        completed: false,
+        notes: ''
+      });
+      persistState();
+      renderActiveWorkout();
+    }
+
+    function removeSetFromActive(exId, setId) {
+      var ud = getUserData();
+      var ex = ud.activeWorkout.exercises.find(function(e) { return e.id === exId; });
+      if (!ex || ex.sets.length <= 1) return;
+      ex.sets = ex.sets.filter(function(s) { return s.id !== setId; });
+      persistState();
+      renderActiveWorkout();
+    }
+
+    function removeActiveEx(exId) {
+      var ud = getUserData();
+      ud.activeWorkout.exercises = ud.activeWorkout.exercises.filter(function(e) { return e.id !== exId; });
+      persistState();
+      renderActiveWorkout();
+    }
+
+    function updateSetField(exId, setId, field, val) {
+      var ud = getUserData();
+      var ex = ud.activeWorkout.exercises.find(function(e) { return e.id === exId; });
+      if (!ex) return;
+      var s = ex.sets.find(function(x) { return x.id === setId; });
+      if (!s) return;
+      s[field] = val;
+      persistState();
+    }
+
+    function stepSetField(exId, setId, field, delta) {
+      var ud = getUserData();
+      var ex = ud.activeWorkout.exercises.find(function(e) { return e.id === exId; });
+      if (!ex) return;
+      var s = ex.sets.find(function(x) { return x.id === setId; });
+      if (!s) return;
+      s[field] = Math.max(0, Math.round(((Number(s[field]) || 0) + delta) * 100) / 100);
+      persistState();
+      renderActiveWorkout();
+    }
+
+    function toggleSetCompleted(exId, setId) {
+      var ud = getUserData();
+      var ex = ud.activeWorkout.exercises.find(function(e) { return e.id === exId; });
+      if (!ex) return;
+      var s = ex.sets.find(function(x) { return x.id === setId; });
+      if (!s) return;
+      s.completed = !s.completed;
+      persistState();
+      renderActiveWorkout();
+      if (s.completed && ud.settings.autoStartRest) {
+        startRestTimer(ex.restSeconds || ud.settings.defaultRestSeconds || 90);
+      }
+    }
+
+    function addExerciseToActiveWorkout() {
+      var ud = getUserData();
+      if (!ud.activeWorkout) return;
+      var name = (document.getElementById('active-add-ex-name').value || '').trim();
+      if (!name) {
+        showToast('نام حرکت را وارد کنید.', 'alert');
+        return;
+      }
+      var muscle = document.getElementById('active-add-ex-muscle').value || 'سایر';
+      var setsCnt = Number(document.getElementById('active-add-ex-sets').value) || 3;
+      var prev = getPreviousExercisePerf(name);
+      var sets = [];
+      for (var i = 0; i < setsCnt; i++) {
+        sets.push({
+          id: uid('set'),
+          type: 'working',
+          weight: prev ? prev.maxWeight : 0,
+          reps: 10,
+          rir: 2,
+          completed: false,
+          notes: ''
+        });
+      }
+      ud.activeWorkout.exercises.push({
+        id: uid('wex'),
+        name: name,
+        muscle: muscle,
+        restSeconds: ud.settings.defaultRestSeconds || 90,
+        notes: '',
+        sets: sets
+      });
+      ensureExerciseInLibrary(name, muscle);
+      document.getElementById('active-add-ex-name').value = '';
+      persistState();
+      renderActiveWorkout();
+      showToast('حرکت «' + name + '» به تمرین اضافه شد.');
+    }
+
+    function pauseAndKeepForLater() {
+      var ud = getUserData();
+      if (ud.activeWorkout && !ud.activeWorkout.isPaused) {
+        toggleStopwatch();
+      }
+      switchView('dashboard');
+      showToast('تمرین ناتمام ذخیره شد؛ هر زمان می‌توانید ادامه دهید.');
+    }
+
+    function discardActiveWorkout(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'تأیید لغو؟';
+        setTimeout(function() { if (btn) { btn.dataset.armed = 'false'; btn.textContent = 'لغو جلسه'; } }, 3500);
+        return;
+      }
+      var ud = getUserData();
+      ud.activeWorkout = null;
+      if (stopwatchInterval) clearInterval(stopwatchInterval);
+      persistState();
+      renderActiveWorkout();
+      showToast('جلسه لغو شد.');
+    }
+
+    function finishActiveWorkout() {
+      var ud = getUserData();
+      var w = ud.activeWorkout;
+      if (!w) return;
+      var completedSetsCount = 0;
+      w.exercises.forEach(function(ex) {
+        ex.sets.forEach(function(s) { if (s.completed) completedSetsCount++; });
+      });
+      if (completedSetsCount === 0) {
+        showToast('حداقل یک ست را تیک بزنید تا جلسه ثبت شود.', 'alert');
+        return;
+      }
+      var totalMs = getActiveStopwatchMs();
+      var finalized = {
+        id: w.id,
+        title: w.title,
+        date: w.date,
+        durationSec: Math.round(totalMs / 1000),
+        exercises: w.exercises.map(function(ex) {
+          return {
+            name: ex.name,
+            muscle: ex.muscle,
+            notes: ex.notes,
+            sets: ex.sets.filter(function(s) { return s.completed; })
+          };
+        }).filter(function(ex) { return ex.sets.length > 0; })
+      };
+
+      ud.sessions.push(finalized);
+      ud.activeWorkout = null;
+      if (stopwatchInterval) clearInterval(stopwatchInterval);
+      persistState();
+      switchView('dashboard');
+      showToast('آفرین! جلسه تمرینی با ' + toPersianDigits(calcSessionVolume(finalized).toLocaleString()) + ' ک‌گ حجم ثبت شد.');
+    }
+
+    /* =========================================================================
+       9. EXERCISE LIBRARY & DEDICATED EXERCISE HISTORY PAGE
+       ========================================================================= */
+    function renderLibrary() {
+      var ud = getUserData();
+      populateMuscleSelect('lib-new-muscle', false);
+      populateMuscleSelect('lib-filter-muscle', true);
+
+      var q = (document.getElementById('lib-search').value || '').trim().toLowerCase();
+      var mFilter = document.getElementById('lib-filter-muscle').value || 'all';
+
+      var filtered = ud.exercises.filter(function(ex) {
+        var matchQ = !q || ex.name.toLowerCase().indexOf(q) !== -1 || (ex.notes || '').toLowerCase().indexOf(q) !== -1;
+        var matchM = mFilter === 'all' || ex.muscle === mFilter;
+        return matchQ && matchM;
+      });
+
+      var listEl = document.getElementById('library-list');
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty-state"><strong>حرکتی یافت نشد</strong><span>می‌توانید از فرم بالا همین نام را به‌عنوان حرکت جدید ثبت کنید.</span></div>';
+      } else {
+        listEl.innerHTML = filtered.map(function(ex) {
+          return '<div class="plan-exercise-item" style="cursor:pointer; ' + (selectedLibraryExId === ex.id ? 'background:var(--primary-container);' : '') + '" onclick="selectLibraryExercise(\'' + ex.id + '\')">' +
+            '<div>' +
+              '<strong>' + escapeHtml(ex.name) + '</strong> ' +
+              (ex.custom ? '<span class="chip" data-status="ok">شخصی</span>' : '') +
+              '<div style="font-size:0.82rem; color:var(--on-surface-variant);">' + escapeHtml(ex.muscle) + ' • ' + escapeHtml(ex.equipment) + '</div>' +
+            '</div>' +
+            '<span class="btn btn-ghost btn-sm">تاریخچه</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      if (selectedLibraryExId) renderExerciseDetail(selectedLibraryExId);
+    }
+
+    function addCustomLibraryExercise() {
+      var name = (document.getElementById('lib-new-name').value || '').trim();
+      if (!name) {
+        showToast('نام حرکت را بنویسید.', 'alert');
+        return;
+      }
+      var ud = getUserData();
+      var newEx = {
+        id: uid('ex'),
+        name: name,
+        muscle: document.getElementById('lib-new-muscle').value || 'سایر',
+        secondary: '',
+        equipment: document.getElementById('lib-new-equip').value || 'دلخواه',
+        category: 'شخصی',
+        instructions: '',
+        notes: (document.getElementById('lib-new-notes').value || '').trim(),
+        custom: true
+      };
+      ud.exercises.unshift(newEx);
+      selectedLibraryExId = newEx.id;
+      document.getElementById('lib-new-name').value = '';
+      document.getElementById('lib-new-notes').value = '';
+      persistState();
+      renderLibrary();
+      showToast('حرکت «' + name + '» در کتابخانه ثبت شد.');
+    }
+
+    function selectLibraryExercise(exId) {
+      selectedLibraryExId = exId;
+      renderLibrary();
+    }
+
+    function renderExerciseDetail(exId) {
+      var ud = getUserData();
+      var emptyEl = document.getElementById('exercise-detail-empty');
+      var contentEl = document.getElementById('exercise-detail-content');
+      var headerEl = document.getElementById('exercise-detail-header');
+      var statsEl = document.getElementById('exercise-detail-stats');
+      var renameInp = document.getElementById('detail-ex-rename');
+      var notesInp = document.getElementById('detail-ex-notes');
+      var ex = ud.exercises.find(function(e) { return e.id === exId; });
+      if (!emptyEl || !contentEl) return;
+
+      if (!ex) {
+        emptyEl.style.display = 'flex';
+        contentEl.style.display = 'none';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
+      var histMap = getExerciseHistoryMap(ud.sessions);
+      var recs = (histMap[ex.name.trim()] || []).slice().reverse();
+
+      var bestE1RM = 0, maxW = 0, totalVol = 0;
+      recs.forEach(function(r) {
+        if (r.bestE1RM > bestE1RM) bestE1RM = r.bestE1RM;
+        if (r.maxWeight > maxW) maxW = r.maxWeight;
+        totalVol += r.volume;
+      });
+
+      if (headerEl) {
+        headerEl.innerHTML = '<div class="section-head">' +
+          '<div><h2 class="card-title" style="margin:0;">' + escapeHtml(ex.name) + '</h2>' +
+          '<small style="color:var(--on-surface-variant);">' + escapeHtml(ex.muscle) + ' • ' + escapeHtml(ex.equipment) + '</small></div>' +
+          '<button type="button" class="btn btn-danger btn-sm" onclick="deleteLibraryExercise(\'' + ex.id + '\')">حذف</button>' +
+        '</div>';
+      }
+
+      if (renameInp) renameInp.value = ex.name;
+      if (notesInp) notesInp.value = ex.notes || '';
+
+      var statsHtml = '';
+      if (ex.instructions) {
+        statsHtml += '<p style="font-size:0.9rem; color:var(--on-surface-variant); margin-bottom:var(--space-md);">راهنما: ' + escapeHtml(ex.instructions) + '</p>';
+      }
+
+      statsHtml += '<div class="kpi-grid" style="margin-bottom:var(--space-md);">' +
+        '<div class="status-card" data-status="ok"><span class="kpi-label">رکورد 1RM تخمینی</span><span class="kpi-value">' + toPersianDigits(bestE1RM) + ' <small>ک‌گ</small></span></div>' +
+        '<div class="status-card"><span class="kpi-label">سنگین‌ترین وزنه</span><span class="kpi-value">' + toPersianDigits(maxW) + ' <small>ک‌گ</small></span></div>' +
+        '<div class="status-card"><span class="kpi-label">حجم کل ثبت‌شده</span><span class="kpi-value">' + toPersianDigits(totalVol.toLocaleString()) + ' <small>ک‌گ</small></span></div>' +
+      '</div>';
+
+      if (recs.length === 0) {
+        statsHtml += '<div class="empty-state"><strong>هنوز سابقه‌ای برای این حرکت ثبت نشده است</strong><span>بعد از انجام تمرین، تمام جلسات و پیشرفت این حرکت اینجا نمایش داده می‌شوند.</span></div>';
+      } else {
+        statsHtml += '<div class="table-wrap"><table><thead><tr><th>تاریخ جلالی</th><th>بهترین ست</th><th>1RM تخمینی</th><th>حجم جلسه</th></tr></thead><tbody>' +
+          recs.map(function(r) {
+            return '<tr><td>' + formatJalaliShort(r.date) + '</td><td>' + toPersianDigits(r.bestSet) + '</td><td><span class="num">' + toPersianDigits(r.bestE1RM) + '</span></td><td><span class="num">' + toPersianDigits(r.volume) + '</span></td></tr>';
+          }).join('') +
+        '</tbody></table></div>';
+      }
+      if (statsEl) statsEl.innerHTML = statsHtml;
+    }
+
+    function saveLibraryExEdit() {
+      var ud = getUserData();
+      if (!selectedLibraryExId) return;
+      var ex = ud.exercises.find(function(e) { return e.id === selectedLibraryExId; });
+      if (!ex) return;
+      var newName = (document.getElementById('detail-ex-rename').value || '').trim();
+      if (!newName) return;
+      ex.name = newName;
+      ex.notes = (document.getElementById('detail-ex-notes').value || '').trim();
+      persistState();
+      renderLibrary();
+      showToast('مشخصات حرکت بروزرسانی شد.');
+    }
+
+    function deleteLibraryExercise(exId) {
+      var ud = getUserData();
+      ud.exercises = ud.exercises.filter(function(e) { return e.id !== exId; });
+      selectedLibraryExId = null;
+      persistState();
+      renderExerciseDetail(null);
+      renderLibrary();
+      showToast('حرکت از کتابخانه حذف شد.');
+    }
+
+    /* =========================================================================
+       10. ANALYTICS & CHARTS (CHART.JS)
+       ========================================================================= */
+    function getThemeColor(tokenName) {
+      var styles = getComputedStyle(document.documentElement);
+      return styles.getPropertyValue(tokenName).trim() || styles.getPropertyValue('--primary').trim();
+    }
+
+    function destroyChart(id) {
+      if (chartInstances[id]) {
+        chartInstances[id].destroy();
+        delete chartInstances[id];
+      }
+    }
+
+    function getFilteredSessionsByRange() {
+      var ud = getUserData();
+      var rangeVal = document.getElementById('analytics-range') ? document.getElementById('analytics-range').value : '30';
+      if (rangeVal === 'all') return ud.sessions.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+      var days = Number(rangeVal) || 30;
+      var cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - days);
+      var cutoffISO = isoFromDate(cutoff);
+      return ud.sessions.filter(function(s) { return s.date >= cutoffISO; }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+    }
+
+    function renderAnalytics() {
+      var sessions = getFilteredSessionsByRange();
+      var ud = getUserData();
+
+      // Populate exercise selects
+      var allExNames = [];
+      ud.exercises.forEach(function(e) { if (allExNames.indexOf(e.name) === -1) allExNames.push(e.name); });
+      ud.sessions.forEach(function(s) {
+        (s.exercises || []).forEach(function(e) { if (allExNames.indexOf(e.name) === -1) allExNames.push(e.name); });
+      });
+
+      ['analytics-ex-select', 'compare-ex-a', 'compare-ex-b'].forEach(function(selId, i) {
+        var sel = document.getElementById(selId);
+        if (!sel) return;
+        var prevVal = sel.value;
+        sel.innerHTML = allExNames.map(function(n) { return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; }).join('');
+        if (prevVal && allExNames.indexOf(prevVal) !== -1) sel.value = prevVal;
+        else if (allExNames.length > i) sel.value = allExNames[i];
+      });
+
+      var totalVol = 0, totalWorkingSets = 0;
+      var muscleVol = {}, muscleSets = {};
+      sessions.forEach(function(s) {
+        (s.exercises || []).forEach(function(ex) {
+          var m = ex.muscle || 'سایر';
+          (ex.sets || []).forEach(function(st) {
+            if (st.completed && st.type !== 'warmup') {
+              var v = calcSetVolume(st);
+              totalVol += v;
+              totalWorkingSets++;
+              muscleVol[m] = (muscleVol[m] || 0) + v;
+              muscleSets[m] = (muscleSets[m] || 0) + 1;
+            }
+          });
+        });
+      });
+
+      var avgVol = sessions.length > 0 ? Math.round(totalVol / sessions.length) : 0;
+      var kpiEl = document.getElementById('analytics-kpis');
+      if (kpiEl) {
+        kpiEl.innerHTML = '' +
+          '<div class="status-card"><span class="kpi-label">جلسات در بازه</span><span class="kpi-value">' + toPersianDigits(sessions.length) + '</span></div>' +
+          '<div class="status-card" data-status="ok"><span class="kpi-label">حجم کل تمرین</span><span class="kpi-value">' + toPersianDigits(Math.round(totalVol).toLocaleString()) + ' <small>ک‌گ</small></span></div>' +
+          '<div class="status-card"><span class="kpi-label">میانگین حجم هر جلسه</span><span class="kpi-value">' + toPersianDigits(avgVol.toLocaleString()) + ' <small>ک‌گ</small></span></div>' +
+          '<div class="status-card"><span class="kpi-label">ست‌های اصلی تکمیل‌شده</span><span class="kpi-value">' + toPersianDigits(totalWorkingSets) + '</span></div>';
+      }
+
+      // 1. Strength progression chart
+      var selectedEx = document.getElementById('analytics-ex-select') ? document.getElementById('analytics-ex-select').value : '';
+      var histMap = getExerciseHistoryMap(sessions);
+      var exRecs = histMap[selectedEx] || [];
+      destroyChart('strength');
+      var cStrength = document.getElementById('chart-strength');
+      if (cStrength && window.Chart) {
+        chartInstances.strength = new Chart(cStrength, {
+          type: 'line',
+          data: {
+            labels: exRecs.map(function(r) { return formatJalaliShort(r.date); }),
+            datasets: [
+              {
+                label: '1RM تخمینی (ک‌گ)',
+                data: exRecs.map(function(r) { return r.bestE1RM; }),
+                borderColor: getThemeColor('--data-1'),
+                backgroundColor: getThemeColor('--data-1'),
+                tension: 0.25,
+                borderWidth: 2.5
+              },
+              {
+                label: 'حداکثر وزنه (ک‌گ)',
+                data: exRecs.map(function(r) { return r.maxWeight; }),
+                borderColor: getThemeColor('--data-2'),
+                backgroundColor: getThemeColor('--data-2'),
+                tension: 0.25,
+                borderWidth: 2
+              }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      var prSumEl = document.getElementById('analytics-ex-pr-summary');
+      if (prSumEl) {
+        if (exRecs.length === 0) {
+          prSumEl.innerHTML = '<small style="color:var(--on-surface-variant);">داده‌ای برای این حرکت در بازه انتخابی ثبت نشده است.</small>';
+        } else {
+          var best = exRecs.reduce(function(a, b) { return b.bestE1RM > a.bestE1RM ? b : a; }, exRecs[0]);
+          prSumEl.innerHTML = '<span class="chip" data-status="ok">بهترین عملکرد: ' + toPersianDigits(best.bestSet) + ' (1RM: ' + toPersianDigits(best.bestE1RM) + ' ک‌گ در ' + formatJalaliShort(best.date) + ')</span>';
+        }
+      }
+
+      // 2. Muscle Volume Bar Chart
+      var mLabels = Object.keys(muscleVol);
+      destroyChart('muscle');
+      var cMuscle = document.getElementById('chart-muscle-volume');
+      if (cMuscle && window.Chart) {
+        chartInstances.muscle = new Chart(cMuscle, {
+          type: 'bar',
+          data: {
+            labels: mLabels,
+            datasets: [{
+              label: 'حجم کل (ک‌گ)',
+              data: mLabels.map(function(m) { return Math.round(muscleVol[m]); }),
+              backgroundColor: getThemeColor('--data-1'),
+              borderRadius: 4
+            }]
+          },
+          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      var mTableEl = document.getElementById('analytics-muscle-sets-table');
+      if (mTableEl) {
+        if (mLabels.length === 0) mTableEl.innerHTML = '';
+        else {
+          mTableEl.innerHTML = '<div style="display:flex; flex-wrap:wrap; gap:var(--space-xs);">' +
+            mLabels.map(function(m) { return '<span class="chip">' + escapeHtml(m) + ': ' + toPersianDigits(muscleSets[m]) + ' ست</span>'; }).join('') +
+          '</div>';
+        }
+      }
+
+      // 3. Session Volume Bar Chart
+      destroyChart('session');
+      var cSess = document.getElementById('chart-session-volume');
+      if (cSess && window.Chart) {
+        chartInstances.session = new Chart(cSess, {
+          type: 'bar',
+          data: {
+            labels: sessions.map(function(s) { return formatJalaliShort(s.date); }),
+            datasets: [{
+              label: 'حجم جلسه (ک‌گ)',
+              data: sessions.map(function(s) { return calcSessionVolume(s); }),
+              backgroundColor: getThemeColor('--data-2'),
+              borderRadius: 4
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      renderCompareChart();
+    }
+
+    function renderCompareChart() {
+      var sessions = getFilteredSessionsByRange();
+      var histMap = getExerciseHistoryMap(sessions);
+      var exA = document.getElementById('compare-ex-a') ? document.getElementById('compare-ex-a').value : '';
+      var exB = document.getElementById('compare-ex-b') ? document.getElementById('compare-ex-b').value : '';
+      var recA = histMap[exA] || [];
+      var recB = histMap[exB] || [];
+
+      var allDates = [];
+      recA.forEach(function(r) { if (allDates.indexOf(r.date) === -1) allDates.push(r.date); });
+      recB.forEach(function(r) { if (allDates.indexOf(r.date) === -1) allDates.push(r.date); });
+      allDates.sort();
+
+      destroyChart('compare');
+      var cComp = document.getElementById('chart-compare');
+      if (cComp && window.Chart) {
+        chartInstances.compare = new Chart(cComp, {
+          type: 'line',
+          data: {
+            labels: allDates.map(function(d) { return formatJalaliShort(d); }),
+            datasets: [
+              {
+                label: exA || 'حرکت اول',
+                data: allDates.map(function(d) { var f = recA.find(function(x) { return x.date === d; }); return f ? f.bestE1RM : null; }),
+                borderColor: getThemeColor('--data-1'),
+                spanGaps: true,
+                tension: 0.25
+              },
+              {
+                label: exB || 'حرکت دوم',
+                data: allDates.map(function(d) { var f = recB.find(function(x) { return x.date === d; }); return f ? f.bestE1RM : null; }),
+                borderColor: getThemeColor('--data-3'),
+                spanGaps: true,
+                tension: 0.25
+              }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    /* =========================================================================
+       11. JALALI CALENDAR VIEW
+       ========================================================================= */
+    function changeCalMonth(delta) {
+      calCurrentJalali.jm += delta;
+      if (calCurrentJalali.jm > 12) { calCurrentJalali.jm = 1; calCurrentJalali.jy++; }
+      else if (calCurrentJalali.jm < 1) { calCurrentJalali.jm = 12; calCurrentJalali.jy--; }
+      renderCalendar();
+    }
+
+    function goCalToday() {
+      var now = new Date();
+      calCurrentJalali = gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      calSelectedISO = isoFromDate(now);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      var ud = getUserData();
+      var plan = getActivePlan();
+      var todayISO = isoFromDate(new Date());
+      var monthLabel = document.getElementById('cal-month-label');
+      if (monthLabel) monthLabel.textContent = JALALI_MONTHS[calCurrentJalali.jm - 1] + ' ' + toPersianDigits(calCurrentJalali.jy);
+
+      var gridEl = document.getElementById('jalali-cal-grid');
+      if (!gridEl) return;
+
+      var html = PERSIAN_DAYS.map(function(d) { return '<div class="cal-head-cell">' + d + '</div>'; }).join('');
+      var firstGreg = jalaliToGregorian(calCurrentJalali.jy, calCurrentJalali.jm, 1);
+      var firstDate = new Date(firstGreg.gy, firstGreg.gm - 1, firstGreg.gd, 12, 0, 0);
+      var offset = getPersianDayIndex(firstDate);
+      var daysInMonth = getJalaliMonthLength(calCurrentJalali.jy, calCurrentJalali.jm);
+
+      for (var e = 0; e < offset; e++) {
+        html += '<div class="cal-day-cell is-empty"></div>';
+      }
+
+      for (var day = 1; day <= daysInMonth; day++) {
+        var g = jalaliToGregorian(calCurrentJalali.jy, calCurrentJalali.jm, day);
+        var dObj = new Date(g.gy, g.gm - 1, g.gd, 12, 0, 0);
+        var iso = isoFromDate(dObj);
+        var daySessions = ud.sessions.filter(function(s) { return s.date === iso; });
+        var effDayIdx = ud.reschedules[iso] ? Number(ud.reschedules[iso].targetDayIdx) : getPersianDayIndex(dObj);
+        var plannedCount = plan ? (plan.days[String(effDayIdx)] || []).filter(function(x) { return x.enabled !== false; }).length : 0;
+
+        var badgeHtml = '';
+        if (daySessions.length > 0) {
+          badgeHtml = '<span class="cal-badge is-done">انجام</span>';
+        } else if (plannedCount > 0 && iso < todayISO) {
+          badgeHtml = '<span class="cal-badge is-missed">جاافتاده</span>';
+        } else if (plannedCount > 0) {
+          badgeHtml = '<span class="cal-badge is-plan">برنامه</span>';
+        }
+
+        html += '<button type="button" class="cal-day-cell ' + (iso === todayISO ? 'is-today ' : '') + (iso === calSelectedISO ? 'is-selected' : '') + '" onclick="selectCalDate(\'' + iso + '\')">' +
+          '<strong style="font-size:0.95rem;">' + toPersianDigits(day) + '</strong>' +
+          '<div class="cal-dot-row">' + badgeHtml + '</div>' +
+        '</button>';
+      }
+
+      gridEl.innerHTML = html;
+      renderCalDayDetail();
+    }
+
+    function selectCalDate(iso) {
+      calSelectedISO = iso;
+      renderCalendar();
+    }
+
+    function renderCalDayDetail() {
+      var sumEl = document.getElementById('cal-day-summary');
+      var selEl = document.getElementById('cal-reschedule-select');
+      var actEl = document.getElementById('cal-day-actions');
+      if (!sumEl || !selEl || !actEl) return;
+      var ud = getUserData();
+      var plan = getActivePlan();
+      var dObj = dateFromISO(calSelectedISO);
+      var pDayIdx = getPersianDayIndex(dObj);
+      var effDayIdx = ud.reschedules[calSelectedISO] ? Number(ud.reschedules[calSelectedISO].targetDayIdx) : pDayIdx;
+      var daySessions = ud.sessions.filter(function(s) { return s.date === calSelectedISO; });
+      var plannedExs = plan ? (plan.days[String(effDayIdx)] || []).filter(function(x) { return x.enabled !== false; }) : [];
+
+      var sumHtml = '<h2 class="card-title">' + formatJalaliFull(calSelectedISO) + '</h2>';
+
+      if (daySessions.length > 0) {
+        daySessions.forEach(function(s) {
+          sumHtml += '<div class="status-card" data-status="ok" style="margin-bottom:var(--space-sm);">' +
+            '<strong>' + escapeHtml(s.title) + '</strong>' +
+            '<span>حجم کل: ' + toPersianDigits(calcSessionVolume(s).toLocaleString()) + ' ک‌گ • ' + toPersianDigits(s.exercises.length) + ' حرکت</span>' +
+          '</div>';
+        });
+      }
+
+      sumHtml += '<div style="margin:var(--space-md) 0;">' +
+        '<strong>برنامه این تاریخ (' + PERSIAN_DAYS[effDayIdx] + '):</strong> ' +
+        (plannedExs.length > 0 ? toPersianDigits(plannedExs.length) + ' حرکت' : 'روز استراحت') +
+      '</div>';
+
+      sumEl.innerHTML = sumHtml;
+
+      selEl.innerHTML = PERSIAN_DAYS.map(function(dn, idx) {
+        return '<option value="' + idx + '" ' + (idx === effDayIdx ? 'selected' : '') + '>' + dn + '</option>';
+      }).join('');
+
+      actEl.innerHTML = (plannedExs.length > 0 ? '<button type="button" class="btn btn-primary btn-sm" onclick="startWorkoutForPlanDay(' + effDayIdx + ', \'' + calSelectedISO + '\')">ثبت / اجرای تمرین در این تاریخ</button>' : '') +
+        '<button type="button" class="btn btn-ghost btn-sm" onclick="startEmptyWorkout(\'' + calSelectedISO + '\')">ثبت تمرین آزاد در این تاریخ</button>';
+    }
+
+    function rescheduleCalDate() {
+      var ud = getUserData();
+      var targetIdx = document.getElementById('cal-reschedule-select').value;
+      ud.reschedules[calSelectedISO] = { targetDayIdx: Number(targetIdx) };
+      persistState();
+      renderCalendar();
+      showToast('برنامه تاریخ ' + formatJalaliShort(calSelectedISO) + ' جابجا شد.');
+    }
+
+    /* =========================================================================
+       12. BODY WEIGHT & MEASUREMENTS
+       ========================================================================= */
+    function updateBodyJalaliPreview() {
+      var val = document.getElementById('body-date').value;
+      var p = document.getElementById('body-jalali-preview');
+      if (p) p.textContent = val ? formatJalaliFull(val) : '';
+    }
+
+    function saveBodyMeasurement() {
+      var date = document.getElementById('body-date').value || isoFromDate(new Date());
+      var weight = Number(document.getElementById('body-weight').value) || null;
+      var chest = Number(document.getElementById('body-chest').value) || null;
+      var waist = Number(document.getElementById('body-waist').value) || null;
+      var arm = Number(document.getElementById('body-arm').value) || null;
+      var thigh = Number(document.getElementById('body-thigh').value) || null;
+      var calf = Number(document.getElementById('body-calf').value) || null;
+      var custom = (document.getElementById('body-custom-label').value || '').trim();
+
+      if (!weight && !chest && !waist && !arm && !thigh && !calf && !custom) {
+        showToast('حداقل یک مورد (مانند وزن بدن) را وارد کنید.', 'alert');
+        return;
+      }
+
+      var ud = getUserData();
+      ud.measurements.push({
+        id: uid('bm'),
+        date: date,
+        weight: weight,
+        chest: chest,
+        waist: waist,
+        arm: arm,
+        thigh: thigh,
+        calf: calf,
+        custom: custom
+      });
+      persistState();
+      renderBodyTracking();
+      showToast('اندازه بدنی در تاریخ ' + formatJalaliShort(date) + ' ثبت شد.');
+    }
+
+    function deleteBodyMeasurement(id) {
+      var ud = getUserData();
+      ud.measurements = ud.measurements.filter(function(m) { return m.id !== id; });
+      persistState();
+      renderBodyTracking();
+    }
+
+    function renderBodyTracking() {
+      var dateInp = document.getElementById('body-date');
+      if (dateInp && !dateInp.value) dateInp.value = isoFromDate(new Date());
+      updateBodyJalaliPreview();
+
+      var ud = getUserData();
+      var sorted = ud.measurements.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+
+      destroyChart('body');
+      var cBody = document.getElementById('chart-body');
+      if (cBody && window.Chart) {
+        chartInstances.body = new Chart(cBody, {
+          type: 'line',
+          data: {
+            labels: sorted.map(function(m) { return formatJalaliShort(m.date); }),
+            datasets: [
+              {
+                label: 'وزن بدن (ک‌گ)',
+                data: sorted.map(function(m) { return m.weight; }),
+                borderColor: getThemeColor('--data-1'),
+                spanGaps: true,
+                tension: 0.25
+              },
+              {
+                label: 'دور کمر (س‌م)',
+                data: sorted.map(function(m) { return m.waist; }),
+                borderColor: getThemeColor('--data-2'),
+                spanGaps: true,
+                tension: 0.25
+              }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      var tableEl = document.getElementById('body-history-table');
+      if (!tableEl) return;
+      if (sorted.length === 0) {
+        tableEl.innerHTML = '<div class="empty-state"><strong>هنوز وزن یا سایزی ثبت نشده است</strong><span>از فرم بالا اولین رکورد خود را ثبت کنید.</span></div>';
+        return;
+      }
+
+      tableEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>تاریخ جلالی</th><th>وزن</th><th>سینه</th><th>کمر</th><th>بازو</th><th>ران</th><th>ساق</th><th>سایر</th><th>حذف</th></tr></thead><tbody>' +
+        sorted.slice().reverse().map(function(m) {
+          return '<tr><td>' + formatJalaliShort(m.date) + '</td><td>' + (m.weight ? toPersianDigits(m.weight) : '—') + '</td><td>' + (m.chest ? toPersianDigits(m.chest) : '—') + '</td><td>' + (m.waist ? toPersianDigits(m.waist) : '—') + '</td><td>' + (m.arm ? toPersianDigits(m.arm) : '—') + '</td><td>' + (m.thigh ? toPersianDigits(m.thigh) : '—') + '</td><td>' + (m.calf ? toPersianDigits(m.calf) : '—') + '</td><td>' + escapeHtml(m.custom || '—') + '</td><td><button type="button" class="btn btn-ghost btn-sm" onclick="deleteBodyMeasurement(\'' + m.id + '\')">✕</button></td></tr>';
+        }).join('') +
+      '</tbody></table></div>';
+    }
+
+    /* =========================================================================
+       13. AI PERFORMANCE ANALYSIS (STRICTLY GROUNDED IN REAL RECORDS)
+       ========================================================================= */
+    function generateAIInsights(mode, customQ) {
+      var ud = getUserData();
+      var sessions = ud.sessions.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+      if (sessions.length === 0) {
+        return {
+          title: 'داده واقعی کافی برای تحلیل وجود ندارد',
+          points: [
+            'تعداد جلسات ثبت‌شده فعلی شما: ۰ جلسه.',
+            'طبق اصول دقت تحلیلی، سیستم هیچ آمار یا پیشرفت ساختگی تولید نمی‌کند.',
+            'حداقل ۱ تا ۲ جلسه تمرین را در بخش «تمرین فعال» یا «تقویم جلالی» ثبت کنید تا تحلیل قدرت، حجم و تعادل عضلانی با استناد به داده‌های واقعی شما انجام شود.'
+          ]
+        };
+      }
+
+      var histMap = getExerciseHistoryMap(sessions);
+      var muscleSets = {};
+      sessions.forEach(function(s) {
+        (s.exercises || []).forEach(function(ex) {
+          var cnt = (ex.sets || []).filter(function(st) { return st.completed && st.type !== 'warmup'; }).length;
+          muscleSets[ex.muscle || 'سایر'] = (muscleSets[ex.muscle || 'سایر'] || 0) + cnt;
+        });
+      });
+
+      if (mode === 'most_improved') {
+        var improvements = [];
+        Object.keys(histMap).forEach(function(name) {
+          var recs = histMap[name];
+          if (recs.length >= 2) {
+            var first = recs[0].bestE1RM;
+            var last = recs[recs.length - 1].bestE1RM;
+            if (first > 0) {
+              improvements.push({ name: name, pct: Math.round(((last - first) / first) * 1000) / 10, first: first, last: last });
+            }
+          }
+        });
+        improvements.sort(function(a, b) { return b.pct - a.pct; });
+        if (improvements.length === 0) {
+          return {
+            title: 'مقایسه پیشرفت حرکات',
+            points: ['برای مقایسه پیشرفت یک حرکت، نیاز است حداقل ۲ جلسه برای یک حرکت مشترک ثبت شده باشد.']
+          };
+        }
+        return {
+          title: 'حرکاتی با بیشترین رشد واقعی (بر اساس e1RM)',
+          points: improvements.slice(0, 4).map(function(im) {
+            return im.name + ': از ' + toPersianDigits(im.first) + ' ک‌گ به ' + toPersianDigits(im.last) + ' ک‌گ (' + (im.pct >= 0 ? '+' : '') + toPersianDigits(im.pct) + '٪ تغییر).';
+          })
+        };
+      }
+
+      if (mode === 'low_volume_muscles') {
+        var sortedM = Object.keys(muscleSets).sort(function(a, b) { return muscleSets[a] - muscleSets[b]; });
+        return {
+          title: 'توزیع ست‌های اصلی بین گروه‌های عضلانی',
+          points: sortedM.map(function(m) {
+            return m + ': مجموعاً ' + toPersianDigits(muscleSets[m]) + ' ست اصلی ثبت‌شده.';
+          })
+        };
+      }
+
+      if (mode === 'latest_prs') {
+        var prs = [];
+        Object.keys(histMap).forEach(function(n) {
+          var best = histMap[n].reduce(function(a, b) { return b.bestE1RM > a.bestE1RM ? b : a; }, histMap[n][0]);
+          prs.push({ name: n, bestSet: best.bestSet, e1rm: best.bestE1RM, date: best.date });
+        });
+        prs.sort(function(a, b) { return b.date.localeCompare(a.date); });
+        return {
+          title: 'آخرین رکوردهای شخصی واقعی (PR)',
+          points: prs.slice(0, 6).map(function(p) {
+            return p.name + ': ' + toPersianDigits(p.bestSet) + ' (1RM تخمینی ' + toPersianDigits(p.e1rm) + ' ک‌گ در ' + formatJalaliShort(p.date) + ')';
+          })
+        };
+      }
+
+      if (mode === 'plateau_check') {
+        var plateaus = [];
+        Object.keys(histMap).forEach(function(n) {
+          var recs = histMap[n];
+          if (recs.length >= 3) {
+            var last3 = recs.slice(-3);
+            if (last3[2].bestE1RM <= last3[0].bestE1RM) {
+              plateaus.push(n + ' در ۳ جلسه اخیر بدون افزایش e1RM بوده است (' + toPersianDigits(last3[2].bestE1RM) + ' ک‌گ).');
+            }
+          }
+        });
+        return {
+          title: 'تحلیل احتمال استپ (فلات) تمرینی',
+          points: plateaus.length > 0 ? plateaus : ['در داده‌های فعلی نشانه مشخصی از فلات ۳ جلسه‌ای در حرکات ثبت‌شده مشاهده نشد.']
+        };
+      }
+
+      // 3 months or general summary
+      var d90 = new Date(); d90.setDate(d90.getDate() - 90);
+      var iso90 = isoFromDate(d90);
+      var s90 = sessions.filter(function(s) { return s.date >= iso90; });
+      var vol90 = 0; s90.forEach(function(s) { vol90 += calcSessionVolume(s); });
+      return {
+        title: customQ ? 'تحلیل بر اساس پرسش: «' + customQ + '»' : 'گزارش خلاصه ۳ ماه اخیر',
+        points: [
+          'تعداد جلسات ثبت‌شده در ۹۰ روز اخیر: ' + toPersianDigits(s90.length) + ' جلسه.',
+          'مجموع حجم کاری ست‌های اصلی: ' + toPersianDigits(vol90.toLocaleString()) + ' کیلوگرم.',
+          'میانگین حجم هر جلسه: ' + toPersianDigits(s90.length ? Math.round(vol90 / s90.length).toLocaleString() : 0) + ' کیلوگرم.',
+          'گروه عضلانی با بیشترین ست: ' + (Object.keys(muscleSets).sort(function(a, b) { return muscleSets[b] - muscleSets[a]; })[0] || '—') + '.'
+        ]
+      };
+    }
+
+    function renderAIPanel(result) {
+      var el = document.getElementById('ai-output-card');
+      if (!el) return;
+      var res = result || generateAIInsights('three_months');
+      el.innerHTML = '<div class="ai-response-box">' +
+        '<strong style="color:var(--primary); font-size:1.05rem;">' + escapeHtml(res.title) + '</strong>' +
+        '<ul style="margin:0; padding-inline-start:1.25rem; display:flex; flex-direction:column; gap:var(--space-xs);">' +
+          res.points.map(function(pt) { return '<li>' + escapeHtml(pt) + '</li>'; }).join('') +
+        '</ul>' +
+        '<small style="color:var(--on-surface-variant);">توجه: این تحلیل صرفاً توصیفی و مبتنی بر رکوردهای ثبت‌شده است و تغییری در برنامه تمرینی شما ایجاد نمی‌کند.</small>' +
+      '</div>';
+    }
+
+    function askAI(mode) {
+      renderAIPanel(generateAIInsights(mode));
+    }
+
+    function askCustomAI() {
+      var q = (document.getElementById('ai-custom-question').value || '').trim();
+      if (!q) return;
+      if (q.indexOf('پیشرفت') !== -1 || q.indexOf('بهتر') !== -1) renderAIPanel(generateAIInsights('most_improved'));
+      else if (q.indexOf('عضل') !== -1 || q.indexOf('کمتر') !== -1) renderAIPanel(generateAIInsights('low_volume_muscles'));
+      else if (q.indexOf('رکورد') !== -1 || q.indexOf('PR') !== -1) renderAIPanel(generateAIInsights('latest_prs'));
+      else if (q.indexOf('فلات') !== -1 || q.indexOf('استپ') !== -1) renderAIPanel(generateAIInsights('plateau_check'));
+      else renderAIPanel(generateAIInsights('three_months', q));
+    }
+
+    /* =========================================================================
+       14. PROFILE & MULTI-USER MANAGEMENT
+       ========================================================================= */
+    function renderProfile() {
+      var ud = getUserData();
+      var listEl = document.getElementById('users-list');
+      if (listEl) {
+        listEl.innerHTML = appState.users.map(function(u) {
+          var isActive = u.id === appState.activeUserId;
+          var uSessions = (appState.userData[u.id] && appState.userData[u.id].sessions) ? appState.userData[u.id].sessions.length : 0;
+          return '<div class="plan-exercise-item" style="cursor:default; ' + (isActive ? 'background:var(--primary-container);' : '') + '">' +
+            '<div><strong>' + escapeHtml(u.name) + '</strong> ' + (isActive ? '<span class="chip" data-status="ok">کاربر فعال</span>' : '') +
+            '<div style="font-size:0.82rem; color:var(--on-surface-variant);">' + escapeHtml(u.goal || '') + ' • ' + toPersianDigits(uSessions) + ' جلسه ثبت‌شده</div></div>' +
+            '<div style="display:flex; gap:var(--space-xs);">' +
+              (!isActive ? '<button type="button" class="btn btn-primary btn-sm" onclick="switchUserProfile(\'' + u.id + '\')">ورود به پروفایل</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      document.getElementById('setting-default-rest').value = ud.settings.defaultRestSeconds || 90;
+      document.getElementById('setting-weight-step').value = String(ud.settings.weightStep || 2.5);
+      document.getElementById('setting-auto-rest').value = String(ud.settings.autoStartRest !== false);
+      document.getElementById('setting-sound').value = String(ud.settings.soundEnabled !== false);
+    }
+
+    function createUserProfile() {
+      var name = (document.getElementById('new-user-name').value || '').trim();
+      if (!name) {
+        showToast('نام کاربر جدید را وارد کنید.', 'alert');
+        return;
+      }
+      var newId = uid('user');
+      appState.users.push({
+        id: newId,
+        name: name,
+        goal: (document.getElementById('new-user-goal').value || '').trim(),
+        targetWeight: Number(document.getElementById('new-user-target-weight').value) || 75,
+        createdAt: isoFromDate(new Date())
+      });
+      appState.userData[newId] = createDefaultUserData();
+      appState.activeUserId = newId;
+      document.getElementById('new-user-name').value = '';
+      persistState();
+      renderCurrentView();
+      showToast('پروفایل مستقل «' + name + '» ایجاد و فعال شد.');
+    }
+
+    function switchUserProfile(userId) {
+      appState.activeUserId = userId;
+      persistState();
+      renderCurrentView();
+      showToast('حساب کاربری تغییر یافت.');
+    }
+
+    function updateUserSettings() {
+      var ud = getUserData();
+      ud.settings.defaultRestSeconds = Number(document.getElementById('setting-default-rest').value) || 90;
+      ud.settings.weightStep = Number(document.getElementById('setting-weight-step').value) || 2.5;
+      ud.settings.autoStartRest = document.getElementById('setting-auto-rest').value === 'true';
+      ud.settings.soundEnabled = document.getElementById('setting-sound').value === 'true';
+      persistState();
+      showToast('تنظیمات ذخیره شد.');
+    }
+
+    function resetCurrentUserHistory(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'تأیید پاکسازی کامل تاریخچه؟';
+        setTimeout(function() { if (btn) { btn.dataset.armed = 'false'; btn.textContent = 'پاکسازی تاریخچه کاربر فعلی'; } }, 3500);
+        return;
+      }
+      var ud = getUserData();
+      ud.sessions = [];
+      ud.measurements = [];
+      ud.activeWorkout = null;
+      btn.dataset.armed = 'false';
+      btn.textContent = 'پاکسازی تاریخچه کاربر فعلی';
+      persistState();
+      renderCurrentView();
+      showToast('تاریخچه تمرین و سایزهای کاربر فعلی پاکسازی شد.');
+    }
+
+    function exportFullBackupJSON() {
+      var jsonStr = JSON.stringify(appState, null, 2);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: jsonStr,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'gym_tracker_pro_backup_' + isoFromDate(new Date()) + '.json'
+        });
+      }
+      showToast('فایل پشتیبان دانلود شد.');
+    }
+
+    function restoreBackupJSON(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.users && parsed.userData) {
+            appState = parsed;
+            persistState();
+            renderCurrentView();
+            showToast('فایل پشتیبان با موفقیت بازیابی شد.');
+          } else {
+            showToast('ساختار فایل پشتیبان معتبر نیست.', 'alert');
+          }
+        } catch (err) {
+          showToast('خطا در خواندن فایل JSON.', 'alert');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       15. REPORTS & EXPORT (CSV FOR EXCEL / PRINT PDF / CHART PNG)
+       ========================================================================= */
+    function renderReportsView() {
+      var ud = getUserData();
+      var exSel = document.getElementById('report-exercise');
+      if (exSel) {
+        exSel.innerHTML = ud.exercises.map(function(e) { return '<option value="' + escapeHtml(e.name) + '">' + escapeHtml(e.name) + '</option>'; }).join('');
+      }
+      renderReportPreview();
+    }
+
+    function buildReportRows() {
+      var ud = getUserData();
+      var type = document.getElementById('report-type').value;
+      var exField = document.getElementById('report-ex-field');
+      if (exField) exField.style.display = type === 'exercise' ? 'flex' : 'none';
+
+      var from = document.getElementById('report-from').value || '1900-01-01';
+      var to = document.getElementById('report-to').value || '2100-12-31';
+      var sessions = ud.sessions.filter(function(s) { return s.date >= from && s.date <= to; }).sort(function(a, b) { return b.date.localeCompare(a.date); });
+
+      if (type === 'body') {
+        return {
+          headers: ['تاریخ جلالی', 'وزن (ک‌گ)', 'سینه', 'کمر', 'بازو', 'ران', 'ساق', 'سایر'],
+          rows: ud.measurements.filter(function(m) { return m.date >= from && m.date <= to; }).map(function(m) {
+            return [formatJalaliShort(m.date), m.weight || '', m.chest || '', m.waist || '', m.arm || '', m.thigh || '', m.calf || '', m.custom || ''];
+          })
+        };
+      }
+
+      if (type === 'prs') {
+        var hist = getExerciseHistoryMap(sessions);
+        return {
+          headers: ['نام حرکت', 'بهترین ست', '1RM تخمینی (ک‌گ)', 'تاریخ ثبت جلالی'],
+          rows: Object.keys(hist).map(function(name) {
+            var best = hist[name].reduce(function(a, b) { return b.bestE1RM > a.bestE1RM ? b : a; }, hist[name][0]);
+            return [name, best.bestSet, best.bestE1RM, formatJalaliShort(best.date)];
+          })
+        };
+      }
+
+      var rows = [];
+      var targetEx = document.getElementById('report-exercise') ? document.getElementById('report-exercise').value : '';
+      sessions.forEach(function(s) {
+        (s.exercises || []).forEach(function(ex) {
+          if (type === 'exercise' && ex.name !== targetEx) return;
+          (ex.sets || []).forEach(function(st, i) {
+            rows.push([formatJalaliShort(s.date), s.title, ex.name, ex.muscle || '', i + 1, st.type === 'warmup' ? 'گرم‌کردن' : 'اصلی', st.weight, st.reps, st.rir, calcSetVolume(st)]);
+          });
+        });
+      });
+
+      return {
+        headers: ['تاریخ جلالی', 'عنوان جلسه', 'حرکت', 'عضله', 'ست', 'نوع', 'وزنه (ک‌گ)', 'تکرار', 'RIR', 'حجم ست'],
+        rows: rows
+      };
+    }
+
+    function renderReportPreview() {
+      var box = document.getElementById('report-preview-card');
+      if (!box) return;
+      var data = buildReportRows();
+      if (data.rows.length === 0) {
+        box.innerHTML = '<div class="empty-state"><strong>داده‌ای برای این گزارش وجود ندارد</strong><span>پس از ثبت تمرین یا تغییر بازه تاریخ، پیش‌نمایش گزارش نمایش داده می‌شود.</span></div>';
+        return;
+      }
+      box.innerHTML = '<h2 class="card-title">پیش‌نمایش گزارش (' + toPersianDigits(data.rows.length) + ' ردیف)</h2>' +
+        '<div class="table-wrap"><table><thead><tr>' +
+          data.headers.map(function(h) { return '<th>' + escapeHtml(h) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+          data.rows.slice(0, 60).map(function(r) {
+            return '<tr>' + r.map(function(cell) { return '<td>' + escapeHtml(String(cell)) + '</td>'; }).join('') + '</tr>';
+          }).join('') +
+        '</tbody></table></div>';
+    }
+
+    function downloadReportCSV() {
+      var data = buildReportRows();
+      var lines = [data.headers.join(',')];
+      data.rows.forEach(function(r) {
+        lines.push(r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','));
+      });
+      var csv = '\uFEFF' + lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'gym_tracker_report_' + isoFromDate(new Date()) + '.csv'
+        });
+      }
+      showToast('فایل CSV با پشتیبانی فارسی برای اکسل دانلود شد.');
+    }
+
+    function printPDFReport() {
+      if (window.claude) showToast('برای PDF از منوی صفحه، Export → PDF را بزنید.'); else window.print();
+    }
+
+    function exportChartPNG() {
+      switchView('analytics');
+      setTimeout(function() {
+        var canvas = document.getElementById('chart-strength');
+        if (!canvas) return;
+        var dataUrl = canvas.toDataURL('image/png');
+        var b64 = dataUrl.split(',')[1];
+        if (b64 && window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+          window.notebookAppApi.triggerFileDownload({
+            content: b64,
+            contentType: 'image/png',
+            encoding: 'base64',
+            filename: 'strength_chart_' + isoFromDate(new Date()) + '.png'
+          });
+          showToast('تصویر نمودار قدرت ذخیره شد.');
+        }
+      }, 250);
+    }
+
+    /* =========================================================================
+       16. INITIALIZATION
+       ========================================================================= */
+    document.addEventListener('click', function(ev) {
+      if (!ev.target.closest('.autocomplete-wrap')) {
+        document.querySelectorAll('.suggestions-list').forEach(function(el) { el.classList.remove('is-open'); });
+      }
+    });
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.users && saved.userData) {
+            appState = saved;
+          }
+        }
+      } catch (err) {}
+
+      // یک بار: خالی کردن برنامه پیش‌فرض ذخیره‌شده
+      if (!appState.defaultPlanCleared) {
+        Object.keys(appState.userData).forEach(function(k) {
+          (appState.userData[k].plans || []).forEach(function(p) {
+            if (p.id === 'plan_default') { p.days = buildDefaultPlanDays(); p.name = 'برنامه من'; }
+          });
+        });
+        appState.defaultPlanCleared = true;
+        persistState();
+      }
+      var ud = getUserData();
+      if (ud.activeWorkout) startStopwatchLoop();
+
+      if (window.Chart && matchMedia('(prefers-color-scheme: dark)').matches) { Chart.defaults.color='#aab9d0'; Chart.defaults.borderColor='#2b3b55'; }
+      renderCurrentView();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
